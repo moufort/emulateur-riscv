@@ -15,14 +15,12 @@ fn main() {
 
 fn extraire_ligne(file_path: &String){
     // LIRE UN FICHIER
-    let contents = fs::read(file_path).unwrap();
+    let contents = fs::read_to_string(file_path).unwrap();
     // .expect("Should have been able to read the file");
 
     for byte_pair in contents.chunks_exact(4) {
-        let short = u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]]);
+        let short = u32::from_le_bytes([byte_pair[0],byte_pair[1],byte_pair[2],byte_pair[3]]);
         println!("{:x}", short);
-        println!("{:x}", byte_pair[0]);
-        println!("{:x}", byte_pair[1]);
     }
 }
 
