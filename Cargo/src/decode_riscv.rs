@@ -15,7 +15,7 @@ fn main() {
 
 fn extraire_ligne(file_path: &String){
     // LIRE UN FICHIER
-    let contents = fs::read_to_string(file_path).unwrap();
+    let contents = fs::read(file_path).unwrap();
     // .expect("Should have been able to read the file");
 
     for byte_pair in contents.chunks_exact(4) {
@@ -56,7 +56,7 @@ struct MessageDecode {
     offset: String, // à modifier
     value: i32,
     opcode: String,
-    encoding: String,
+    encoding: encodage,
 }
 
 fn show_decode_message(message: &MessageDecode) {
@@ -65,11 +65,3 @@ fn show_decode_message(message: &MessageDecode) {
 
 
 // ENUM COMME EN C
-// enum encodage{
-//     I,
-//     Sb,
-//     R,
-//     S,
-//     Uj,
-//     U
-// }
