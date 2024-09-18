@@ -1,0 +1,9 @@
+Un décodeur d'instruction RISC-V RV32I
+
+Utilisation: decode_riscv [OPTIONS] FICHIER_BIN
+
+Arguments:
+    FICHIER_BIN         Un fichier au format binaire contenant les instructions à décoder
+
+Options:
+    -h                  Affiche ce message d'aide
