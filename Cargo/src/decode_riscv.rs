@@ -1,31 +1,37 @@
 use std::env;
 use std::fs;
+
 fn main() {
-    // RECUPERER 1ER ARGUMENT PASSER EN PARAMÉTRE
+    // Récupérer le 1er argument passé en paramètre
     let args: Vec<String> = env::args().collect();
-    if &args[1] == "-h" {
+    if args.len() > 1 && &args[1] == "-h" {
         afficher_aide();
     } else {
-        let file_path = &args[args.len() -1];
-
+        let file_path = &args[args.len() - 1];
         println!("{file_path}");
         extraire_ligne(file_path);
-
-        
     }
 }
 
 fn extraire_ligne(file_path: &String){
     // LIRE UN FICHIER
-    let contents = fs::read_to_string(file_path)
-        .expect("Should have been able to read the file");
+    let contents = fs::read(file_path).unwrap();
+    // .expect("Should have been able to read the file");
 
-
-    println!("With text:\n{contents}");
+    for byte_pair in contents.chunks_exact(4) {
+        let short = u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]]);
+        println!("{:x}", short);
+        println!("{:x}", byte_pair[0]);
+        println!("{:x}", byte_pair[1]);
+    }
 }
 
+
 fn afficher_aide(){
-    println!("aide")
+    let contents = fs::read_to_string("./resources/decode_riscv_help.txt")
+        .expect("Should have been able to read the file");
+
+    println!("{contents}");
 }
 
 // INITIALISE HASHMAP POUR OPCODE
@@ -47,6 +53,19 @@ fn initialiser_hashmap(){
     opcode.insert(String::from("LUI"), 0110111);
 }
 
+// STRUCTURE COMME EN C
+struct MessageDecode {
+    offset: String, // à modifier
+    value: i32,
+    opcode: String,
+    encoding: String,
+}
+
+fn show_decode_message(message: &MessageDecode) {
+    println!("{},{},{},{}\n", message.offset, message.value, message.opcode, message.encoding);
+}
+
+
 // ENUM COMME EN C
 // enum encodage{
 //     I,
@@ -55,12 +74,4 @@ fn initialiser_hashmap(){
 //     S,
 //     Uj,
 //     U
-// }
-
-// STRUCTURE COMME EN C
-// struct message_decode {
-//     offset: String, // à modifier
-//     valeur: i32,
-//     opcode: String,
-//     encoding: String,
 // }
