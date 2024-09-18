@@ -1,9 +1,4 @@
-use std::io::prelude::*;
-use std::io::BufReader;
-use std::fs::File;
-use std::env;
-
-fn main(){
+pub fn manipulate_bits() {
     let mut byte: u8 = 0b0101_0101;
 
     byte |= 0b0000_1000; // Set a bit
