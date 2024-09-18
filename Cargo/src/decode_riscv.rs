@@ -57,7 +57,7 @@ struct MessageDecode {
     offset: String, // à modifier
     value: i32,
     opcode: String,
-    encoding: String,
+    encoding: encodage,
 }
 
 fn show_decode_message(message: &MessageDecode) {
@@ -66,11 +66,3 @@ fn show_decode_message(message: &MessageDecode) {
 
 
 // ENUM COMME EN C
-// enum encodage{
-//     I,
-//     Sb,
-//     R,
-//     S,
-//     Uj,
-//     U
-// }
