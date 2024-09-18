@@ -16,12 +16,12 @@ fn main() {
 fn extraire_ligne(file_path: &String){
     // LIRE UN FICHIER
     let contents = fs::read(file_path).unwrap();
-    // .expect("Should have been able to read the file");
 
     for byte_pair in contents.chunks_exact(4) {
         let short = u32::from_le_bytes([byte_pair[0],byte_pair[1],byte_pair[2],byte_pair[3]]);
-        println!("{:x}", short);
         println!("{:b}",short);
+        let seven_last = short & 0b111_1111;
+        println!("{:07b}",seven_last);
     }
 }
 
@@ -33,36 +33,17 @@ fn afficher_aide(){
     println!("{contents}");
 }
 
-// INITIALISE HASHMAP POUR OPCODE
-fn initialiser_hashmap(){
-    use std::collections::HashMap;
-
-    let mut opcode = HashMap::new();
-
-    opcode.insert(String::from("BRANCH"), 1100011);
-    opcode.insert(String::from("JALR"), 1100111);
-    opcode.insert(String::from("LOAD"), 0000011);
-    opcode.insert(String::from("MISC-MEM"), 0001111);
-    opcode.insert(String::from("OP-IMM"), 0010011);
-    opcode.insert(String::from("SYSTEM"), 1110011);
-    opcode.insert(String::from("JAL"), 1101111);
-    opcode.insert(String::from("OP"), 0110011);
-    opcode.insert(String::from("STORE"), 0100011);
-    opcode.insert(String::from("AUIPC"), 0010111);
-    opcode.insert(String::from("LUI"), 0110111);
-}
-
 // STRUCTURE COMME EN C
-struct MessageDecode {
-    offset: String, // à modifier
-    value: i32,
-    opcode: String,
-    encoding: encodage,
-}
+// struct MessageDecode {
+//     offset: String, // à modifier
+//     value: i32,
+//     opcode: String,
+//     encoding: encodage,
+// }
 
-fn show_decode_message(message: &MessageDecode) {
-    println!("{},{},{},{}\n", message.offset, message.value, message.opcode, message.encoding);
-}
+// fn show_decode_message(message: &MessageDecode) {
+//     println!("{},{},{},{}\n", message.offset, message.value, message.opcode, message.encoding);
+// }
 
 
 // ENUM COMME EN C
