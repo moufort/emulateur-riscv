@@ -1,6 +1,7 @@
 use std::env;
 use std::fs;
 mod Instructions;
+
 use Instructions::InstructionDefinition;
 
 fn main() {
@@ -38,7 +39,7 @@ fn decode_message(bytes: u32){
 }
 
 fn afficher_aide(){
-    let contents = fs::read_to_string("./resources/decode_riscv_help.txt")
+    let contents = fs::read_to_string("../resources/decode_riscv_help.txt")
         .expect("Should have been able to read the file");
 
     println!("{contents}");
