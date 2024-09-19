@@ -1,5 +1,5 @@
 [package]
-name = "projet-emulateur"
+name = "decode_riscv"
 version = "0.1.0"
 edition = "2021"
 
