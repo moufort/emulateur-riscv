@@ -1,5 +1,7 @@
 use std::env;
 use std::fs;
+mod Instructions;
+use Instructions::InstructionDefinition;
 
 fn main() {
     // Récupérer le 1er argument passé en paramètre
@@ -19,12 +21,21 @@ fn extraire_ligne(file_path: &String){
 
     for byte_pair in contents.chunks_exact(4) {
         let short = u32::from_le_bytes([byte_pair[0],byte_pair[1],byte_pair[2],byte_pair[3]]);
-        println!("{:b}",short);
-        let seven_last = short & 0b111_1111;
-        println!("{:07b}",seven_last);
+        decode_message(short);
     }
 }
 
+fn decode_message(bytes: u32){
+    let opcode = bytes & 0b111_1111;
+    match InstructionDefinition::from_opcode(opcode) {
+        None => println!("error"),
+        Some(instruct) => {
+            let encoding = instruct.get_encoding();
+            let name = instruct.get_name();
+            println!("{name}, {:?}", encoding);
+        }
+    }
+}
 
 fn afficher_aide(){
     let contents = fs::read_to_string("./resources/decode_riscv_help.txt")
@@ -32,18 +43,3 @@ fn afficher_aide(){
 
     println!("{contents}");
 }
-
-// STRUCTURE COMME EN C
-// struct MessageDecode {
-//     offset: String, // à modifier
-//     value: i32,
-//     opcode: String,
-//     encoding: encodage,
-// }
-
-// fn show_decode_message(message: &MessageDecode) {
-//     println!("{},{},{},{}\n", message.offset, message.value, message.opcode, message.encoding);
-// }
-
-
-// ENUM COMME EN C
