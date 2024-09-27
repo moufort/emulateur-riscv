@@ -1,0 +1,23 @@
+#[derive(Debug)]
+pub enum IEncodeTypeInstruction {
+    LB{opcode: u32, func3: u32, func7: u32, func12: u32},
+    LH{opcode: u32, func3: u32, func7: u32, func12: u32},
+    LW{opcode: u32, func3: u32, func7: u32, func12: u32},
+    LBU{opcode: u32, func3: u32, func7: u32, func12: u32},
+    LHU{opcode: u32, func3: u32, func7: u32, func12: u32},
+    FENCE{opcode: u32, func3: u32, func7: u32, func12: u32},
+    FENCETSO{opcode: u32, func3: u32, func7: u32, func12: u32},
+    PAUSE{opcode: u32, func3: u32, func7: u32, func12: u32},
+    ADDI{opcode: u32, func3: u32, func7: u32, func12: u32},
+    SLTI{opcode: u32, func3: u32, func7: u32, func12: u32},
+    SLTIU{opcode: u32, func3: u32, func7: u32, func12: u32},
+    XORI{opcode: u32, func3: u32, func7: u32, func12: u32},
+    ORI{opcode: u32, func3: u32, func7: u32, func12: u32},
+    ANDI{opcode: u32, func3: u32, func7: u32, func12: u32},
+    SLLI{opcode: u32, func3: u32, func7: u32, func12: u32},
+    SRLI{opcode: u32, func3: u32, func7: u32, func12: u32},
+    SRAI{opcode: u32, func3: u32, func7: u32, func12: u32},
+    JALR{opcode: u32, func3: u32, func7: u32, func12: u32},
+    ECALL{opcode: u32, func3: u32, func7: u32, func12: u32},
+    EBREAK{opcode: u32, func3: u32, func7: u32, func12: u32},
+}

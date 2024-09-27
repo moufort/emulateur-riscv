@@ -1,11 +1,13 @@
+use EncodeTypeInstructionInterface::EncodeTypeInstructionInterface;
+
 #[derive(Debug)]
 pub enum InstructionType {
-    I { opcodeList: Array},
-    R { opcodeList: Array},
-    S { opcodeList: Array},
-    SB { opcodeList: Array},
-    U { opcodeList: Array},
-    UJ { opcodeList: Array},
+    I { opcodeList: Vec<u32>, encodeTypeInstruction: EncodeTypeInstructionInterface},
+    R { opcodeList: Vec<u32>, encodeTypeInstruction: EncodeTypeInstructionInterface},
+    S { opcodeList: Vec<u32>, encodeTypeInstruction: EncodeTypeInstructionInterface},
+    SB { opcodeList: Vec<u32>, encodeTypeInstruction: EncodeTypeInstructionInterface},
+    U { opcodeList: Vec<u32>, encodeTypeInstruction: EncodeTypeInstructionInterface},
+    UJ { opcodeList: Vec<u32>, encodeTypeInstruction: EncodeTypeInstructionInterface},
 }
 
 impl InstructionType {
