@@ -1,7 +1,8 @@
 use std::env;
 use std::fs;
 
-mod InstructionType;
+mod Instruction;
+use Instruction::InstructionType;
 
 fn main() {
     // Récupérer le 1er argument passé en paramètre
@@ -30,8 +31,8 @@ fn extract_line(file_path: &String){
 }
 
 fn decode_message(bytes: u32, offset: u32){
-    let opcode = bytes & 0b111_1111;
-    // match InstructionType::instruction_line_String(opcode) {
+    // let opcode = bytes & 0b111_1111;
+    // match InstructionType::from_opcode(opcode) {
     //     // CE N'EST PAS L'OPCODE APRÉS INSTRUCTION, JSP CE QU'IL FAUT METTRE
     //     None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",opcode, offset, bytes),
     //     Some(instruct) => {
@@ -40,7 +41,12 @@ fn decode_message(bytes: u32, offset: u32){
     //         println!("{:08x}, {:08x}, {name}, {:?}",offset,bytes, encoding);
     //     }
     // }
-    InstructionType::instruction_line_String(opcode);
+    match InstructionType::instruction_line_String(bytes){
+        None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",offset, offset, bytes),
+        Some(response) => {
+            println!("{response}");
+        }
+    }
 }
 
 fn show_help(){
