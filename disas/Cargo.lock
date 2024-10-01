@@ -3,12 +3,5 @@
 version = 3
 
 [[package]]
-name = "decode_riscv"
-version = "0.1.0"
-
-[[package]]
 name = "disas"
 version = "0.1.0"
-dependencies = [
- "decode_riscv",
-]

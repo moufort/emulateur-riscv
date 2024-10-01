@@ -2,7 +2,3 @@
 name = "disas"
 version = "0.1.0"
 edition = "2021"
-
-
-[dependencies]
-decode_riscv = { path = "../decode_riscv" }

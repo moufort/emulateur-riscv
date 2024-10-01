@@ -1,4 +1,10 @@
-use EncodeTypeInstructionInterface::EncodeTypeInstructionInterface;
+mod EncodeTypeInstructionInterface;
+mod IEncodeTypeInstruction;
+mod REncodeTypeInstruction;
+mod SEncodeTypeInstruction;
+mod SbEncodeTypeInstruction;
+mod UEncodeTypeInstruction;
+mod UjEncodeTypeInstruction;
 
 #[derive(Debug)]
 pub enum InstructionType {
@@ -13,18 +19,29 @@ pub enum InstructionType {
 impl InstructionType {
     pub fn all() -> Vec<InstructionType> {
         vec![
-            InstructionType::I { opcodeList: vec![0b0000011, 0b0001111, 0b0010011, 0b1100111, 0b1110011] },
-            InstructionType::R { opcodeList: vec![0b0110011] },
-            InstructionType::S { opcodeList: vec![0b0100011, 0b0100011] },
-            InstructionType::SB { opcodeList: vec![0b1100011, ] },
-            InstructionType::U { opcodeList: vec![0b0010111, 0b0110111] },
-            InstructionType::UJ { opcodeList: vec![0b1101111] },
+            InstructionType::I { opcodeList: vec![0b0000011, 0b0001111, 0b0010011, 0b1100111, 0b1110011], encodeTypeInstruction: IEncodeTypeInstruction },
+            InstructionType::R { opcodeList: vec![0b0110011], encodeTypeInstruction: REncodeTypeInstruction },
+            InstructionType::S { opcodeList: vec![0b0100011, 0b0100011], encodeTypeInstruction: SEncodeTypeInstruction},
+            InstructionType::SB { opcodeList: vec![0b1100011], encodeTypeInstruction: SbEncodeTypeInstruction},
+            InstructionType::U { opcodeList: vec![0b0010111, 0b0110111], encodeTypeInstruction: UEncodeTypeInstruction},
+            InstructionType::UJ { opcodeList: vec![0b1101111], encodeTypeInstruction: UjEncodeTypeInstruction},
         ]
     }
 
+    pub fn get_encodeTypeInstruction(&self) -> EncodeTypeInstructionInterface {
+        match self {
+            InstructionType::I { encodeTypeInstruction, .. } => *encodeTypeInstruction,
+            InstructionType::R { encodeTypeInstruction, .. } => *encodeTypeInstruction,
+            InstructionType::S { encodeTypeInstruction, .. } => *encodeTypeInstruction,
+            InstructionType::SB { encodeTypeInstruction, .. } => *encodeTypeInstruction,
+            InstructionType::U { encodeTypeInstruction, .. } => *encodeTypeInstruction,
+            InstructionType::UJ { encodeTypeInstruction, .. } => *encodeTypeInstruction,
+        }
+    }
+    
     pub fn get_opcodeList(&self) -> Vec<u32> {
         match self {
-            InstructionType::I { opcodeList, 00 } => *opcodeList,
+            InstructionType::I { opcodeList, .. } => *opcodeList,
             InstructionType::R { opcodeList, .. } => *opcodeList,
             InstructionType::S { opcodeList, .. } => *opcodeList,
             InstructionType::SB { opcodeList, .. } => *opcodeList,
@@ -33,8 +50,8 @@ impl InstructionType {
         }
     }
 
-    pub fn from_opcode(opcode: u32) -> Option<InstructionDefinition> {
-        Self::all().into_iter().find(|instruction| instruction.get_opcodeList().into_iter().find(|instruct_opcode| instruct_opcode == opcode))
+    pub fn instruction_line_String(opcode: u32) -> Option<InstructionDefinition> {
+        Self::all().into_iter().find(|instruction| instruction.get_opcodeList().contains(&opcode))
     }
 }
 

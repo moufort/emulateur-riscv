@@ -1,6 +1,7 @@
 use std::env;
 use std::fs;
-use decode_riscv::InstructionDefinition;
+
+mod InstructionType;
 
 fn main() {
     // Récupérer le 1er argument passé en paramètre
@@ -30,15 +31,16 @@ fn extract_line(file_path: &String){
 
 fn decode_message(bytes: u32, offset: u32){
     let opcode = bytes & 0b111_1111;
-    match InstructionDefinition::from_opcode(opcode) {
-        // CE N'EST PAS L'OPCODE APRÉS INSTRUCTION, JSP CE QU'IL FAUT METTRE
-        None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",opcode, offset, bytes),
-        Some(instruct) => {
-            let encoding = instruct.get_encoding();
-            let name = instruct.get_name();
-            println!("{:08x}, {:08x}, {name}, {:?}",offset,bytes, encoding);
-        }
-    }
+    // match InstructionType::instruction_line_String(opcode) {
+    //     // CE N'EST PAS L'OPCODE APRÉS INSTRUCTION, JSP CE QU'IL FAUT METTRE
+    //     None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",opcode, offset, bytes),
+    //     Some(instruct) => {
+    //         let encoding = instruct.get_encoding();
+    //         let name = instruct.get_name();
+    //         println!("{:08x}, {:08x}, {name}, {:?}",offset,bytes, encoding);
+    //     }
+    // }
+    InstructionType::instruction_line_String(opcode);
 }
 
 fn show_help(){
