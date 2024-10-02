@@ -38,7 +38,7 @@ impl InstructionType {
         }
     }
 
-    pub fn get_line_String(bytes: u32) -> String {
+    pub fn get_line_String(&self, bytes: u32) -> String {
         match self {
             InstructionType::I { .. } => IEncodeTypeInstruction::get_line_String(),
             InstructionType::R { .. } => REncodeTypeInstruction::get_line_String(),
