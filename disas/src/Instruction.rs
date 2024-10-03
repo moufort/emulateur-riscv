@@ -1,9 +1,15 @@
-mod IEncodeTypeInstruction;
-mod REncodeTypeInstruction;
-mod SEncodeTypeInstruction;
-mod SbEncodeTypeInstruction;
-mod UEncodeTypeInstruction;
-mod UjEncodeTypeInstruction;
+mod IType;
+use IType::IEncodeTypeInstruction;
+mod RType;
+use RType::REncodeTypeInstruction;
+mod SbType;
+use SbType::SbEncodeTypeInstruction;
+mod SType;
+use SType::SEncodeTypeInstruction;
+mod UjType;
+use UjType::UjEncodeTypeInstruction;
+mod UType;
+use UType::UEncodeTypeInstruction;
 
 #[derive(Debug)]
 pub enum InstructionType {
@@ -40,29 +46,24 @@ impl InstructionType {
 
     pub fn get_line_String(&self, bytes: u32) -> String {
         match self {
-            InstructionType::I { .. } => IEncodeTypeInstruction::get_line_String(),
-            InstructionType::R { .. } => REncodeTypeInstruction::get_line_String(),
-            InstructionType::S { .. } => SEncodeTypeInstruction::get_line_String(),
-            InstructionType::Sb { .. } => SbEncodeTypeInstruction::get_line_String(),
-            InstructionType::U { .. } => UEncodeTypeInstruction::get_line_String(),
-            InstructionType::Uj { .. } => UjEncodeTypeInstruction::get_line_String(),
+            InstructionType::I { .. } => IEncodeTypeInstruction::get_line_String(bytes),
+            InstructionType::R { .. } => REncodeTypeInstruction::get_line_String(bytes),
+            InstructionType::S { .. } => SEncodeTypeInstruction::get_line_String(bytes),
+            InstructionType::Sb { .. } => SbEncodeTypeInstruction::get_line_String(bytes),
+            InstructionType::U { .. } => UEncodeTypeInstruction::get_line_String(bytes),
+            InstructionType::Uj { .. } => UjEncodeTypeInstruction::get_line_String(bytes),
         }
     }
 
-    pub fn instruction_line_String(bytes: u32) -> Option<String> {
+    pub fn instruction_line_String(bytes: u32) -> String {
         let opcode = bytes & 0b111_1111;
         let instruct = Self::all().into_iter().find(|instruction| instruction.get_opcodeList().contains(&opcode));
-        match instruct => {
-            None => println!(""),
+        match instruct {
+            None => return String::from(""),
             Some(response) => {
                 return response.get_line_String(bytes);
             }
         }
+        // PEUT ETRE RETOURNER DIRECTEMENT INSTRUCT
     }
 }
-
-
-// RAPPEL POUR MOI
-// FAIRE UN TRUC AVEC LE TYPE D'ENCODAGE, CAR C'EST LUI QUI DÉCIDE COMMENT SONT DÉCOUPÉ LES 4 OCTETS
-// SI IL FAUT UTILISER LES FUNC3, FUNC12....
-// VOIR SUR LE SUJET

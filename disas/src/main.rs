@@ -41,12 +41,14 @@ fn decode_message(bytes: u32, offset: u32){
     //         println!("{:08x}, {:08x}, {name}, {:?}",offset,bytes, encoding);
     //     }
     // }
-    match InstructionType::instruction_line_String(bytes){
-        None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",offset, offset, bytes),
-        Some(response) => {
-            println!("{response}");
-        }
-    }
+
+    // match InstructionType::instruction_line_String(bytes){
+    //     None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",offset, offset, bytes),
+    //     Some(response) => {
+    //         println!("{response}");
+    //     }
+    // }
+    println!("{}", InstructionType::instruction_line_String(bytes));
 }
 
 fn show_help(){
