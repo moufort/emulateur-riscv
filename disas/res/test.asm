@@ -9,7 +9,9 @@ _start:
 	
 	slli x0, x0, 0x1f # a nop
 	ebreak
+	ecall
 	srai x0, x0, 7    # another nop
+	srli x0, x0, 7    # another nop
 
 loop:
 	j loop

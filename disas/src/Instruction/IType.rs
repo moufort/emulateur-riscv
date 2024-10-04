@@ -1,50 +1,50 @@
 #[derive(Debug)]
 pub enum IEncodeTypeInstruction {
-    LB{name: String, opcode: u32, func3: u32},
-    LH{name: String, opcode: u32, func3: u32},
-    LW{name: String, opcode: u32, func3: u32},
-    LBU{name: String, opcode: u32, func3: u32},
-    LHU{name: String, opcode: u32, func3: u32},
-    FENCE{name: String, opcode: u32, func3: u32},
-    FENCETSO{name: String, opcode: u32, func3: u32},
-    PAUSE{name: String, opcode: u32, func3: u32},
-    ADDI{name: String, opcode: u32, func3: u32},
-    SLTI{name: String, opcode: u32, func3: u32},
-    SLTIU{name: String, opcode: u32, func3: u32},
-    XORI{name: String, opcode: u32, func3: u32},
-    ORI{name: String, opcode: u32, func3: u32},
-    ANDI{name: String, opcode: u32, func3: u32},
-    SLLI{name: String, opcode: u32, func3: u32},
-    SRLI{name: String, opcode: u32, func3: u32, func7: u32},
-    SRAI{name: String, opcode: u32, func3: u32, func7: u32},
-    JALR{name: String, opcode: u32},
-    ECALL{name: String, opcode: u32, func3: u32, func12: u32},
-    EBREAK{name: String, opcode: u32, func3: u32, func12: u32},
+    LB{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    LH{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    LW{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    LBU{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    LHU{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    FENCE{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    FENCETSO{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    PAUSE{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    ADDI{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    SLTI{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    SLTIU{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    XORI{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    ORI{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    ANDI{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    SLLI{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    SRLI{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    SRAI{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    JALR{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    ECALL{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
+    EBREAK{name: String, opcode: u32, func3: u32, func7: u32, func12: u32},
 }
 
 impl IEncodeTypeInstruction{
     pub fn all() -> Vec<IEncodeTypeInstruction> {
         vec![
-            IEncodeTypeInstruction::LB {name: String::from("lb"), opcode: 0b0000011, func3: 0b000},
-            IEncodeTypeInstruction::LH {name: String::from("lh"), opcode: 0b0000011, func3: 0b001},
-            IEncodeTypeInstruction::LW {name: String::from("lw"), opcode: 0b0000011, func3: 0b010},
-            IEncodeTypeInstruction::LBU {name: String::from("lbu"), opcode: 0b0000011, func3: 0b100},
-            IEncodeTypeInstruction::LHU {name: String::from("lhu"), opcode: 0b0000011, func3: 0b101},
-            IEncodeTypeInstruction::FENCE {name: String::from("fence"), opcode: 0b0001111, func3: 0b000},
-            IEncodeTypeInstruction::FENCETSO {name: String::from("fencetso"), opcode: 0b0001111, func3: 0b000},
-            IEncodeTypeInstruction::PAUSE {name: String::from("pause"), opcode: 0b0001111, func3: 0b000},
-            IEncodeTypeInstruction::ADDI {name: String::from("addi"), opcode: 0b0010011, func3: 0b000},
-            IEncodeTypeInstruction::SLTI {name: String::from("slti"), opcode: 0b0010011, func3: 0b010},
-            IEncodeTypeInstruction::SLTIU {name: String::from("sltiu"), opcode: 0b0010011, func3: 0b011},
-            IEncodeTypeInstruction::XORI {name: String::from("xori"), opcode: 0b0010011, func3: 0b100},
-            IEncodeTypeInstruction::ORI {name: String::from("ori"), opcode: 0b0010011, func3: 0b110},
-            IEncodeTypeInstruction::ANDI {name: String::from("andi"), opcode: 0b0010011, func3: 0b111},
-            IEncodeTypeInstruction::SLLI {name: String::from("slli"), opcode: 0b0010011, func3: 0b001},
-            IEncodeTypeInstruction::SRLI {name: String::from("srli"), opcode: 0b0010011, func3: 0b101, func7: 0b0000000},
-            IEncodeTypeInstruction::SRAI {name: String::from("srai"), opcode: 0b0010011, func3: 0b101, func7: 0b0100000},
-            IEncodeTypeInstruction::JALR {name: String::from("jajr"), opcode: 0b1100111},
-            IEncodeTypeInstruction::ECALL {name: String::from("ecall"), opcode: 0b1110011, func3: 0b000, func12: 0b000000000000},
-            IEncodeTypeInstruction::EBREAK {name: String::from("ebreak"), opcode: 0b1110011, func3: 0b000, func12: 0b000000000001},
+            IEncodeTypeInstruction::LB {name: String::from("lb"), opcode: 0b0000011, func3: 0b000, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::LH {name: String::from("lh"), opcode: 0b0000011, func3: 0b001, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::LW {name: String::from("lw"), opcode: 0b0000011, func3: 0b010, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::LBU {name: String::from("lbu"), opcode: 0b0000011, func3: 0b100, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::LHU {name: String::from("lhu"), opcode: 0b0000011, func3: 0b101, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::FENCE {name: String::from("fence"), opcode: 0b0001111, func3: 0b000, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::FENCETSO {name: String::from("fencetso"), opcode: 0b0001111, func3: 0b000, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::PAUSE {name: String::from("pause"), opcode: 0b0001111, func3: 0b000, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::ADDI {name: String::from("addi"), opcode: 0b0010011, func3: 0b000, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::SLTI {name: String::from("slti"), opcode: 0b0010011, func3: 0b010, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::SLTIU {name: String::from("sltiu"), opcode: 0b0010011, func3: 0b011, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::XORI {name: String::from("xori"), opcode: 0b0010011, func3: 0b100, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::ORI {name: String::from("ori"), opcode: 0b0010011, func3: 0b110, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::ANDI {name: String::from("andi"), opcode: 0b0010011, func3: 0b111, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::SLLI {name: String::from("slli"), opcode: 0b0010011, func3: 0b001, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::SRLI {name: String::from("srli"), opcode: 0b0010011, func3: 0b101, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::SRAI {name: String::from("srai"), opcode: 0b0010011, func3: 0b101, func7: 0b0100000, func12: 0b000000000000},
+            IEncodeTypeInstruction::JALR {name: String::from("jajr"), opcode: 0b1100111, func3: 0b000, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::ECALL {name: String::from("ecall"), opcode: 0b1110011, func3: 0b000, func7: 0b0000000, func12: 0b000000000000},
+            IEncodeTypeInstruction::EBREAK {name: String::from("ebreak"), opcode: 0b1110011, func3: 0b000, func7: 0b0000000, func12: 0b000000000001},
         ]
     }
 
@@ -117,16 +117,61 @@ impl IEncodeTypeInstruction{
             IEncodeTypeInstruction::SLLI { func3, .. } => *func3,
             IEncodeTypeInstruction::SRLI { func3, .. } => *func3,
             IEncodeTypeInstruction::SRAI { func3, .. } => *func3,
-            IEncodeTypeInstruction::JALR { .. } => self,
+            IEncodeTypeInstruction::JALR { func3, .. } => *func3,
             IEncodeTypeInstruction::ECALL { func3, .. } => *func3,
             IEncodeTypeInstruction::EBREAK { func3, .. } => *func3,
         }
     }
 
+    pub fn get_func7(&self) -> u32 {
+        match self {
+            IEncodeTypeInstruction::LB { func7, .. } => *func7,
+            IEncodeTypeInstruction::LH { func7, .. } => *func7,
+            IEncodeTypeInstruction::LW { func7, .. } => *func7,
+            IEncodeTypeInstruction::LBU { func7, .. } => *func7,
+            IEncodeTypeInstruction::LHU { func7, .. } => *func7,
+            IEncodeTypeInstruction::FENCE { func7, .. } => *func7,
+            IEncodeTypeInstruction::FENCETSO { func7, .. } => *func7,
+            IEncodeTypeInstruction::PAUSE { func7, .. } => *func7,
+            IEncodeTypeInstruction::ADDI { func7, .. } => *func7,
+            IEncodeTypeInstruction::SLTI { func7, .. } => *func7,
+            IEncodeTypeInstruction::SLTIU { func7, .. } => *func7,
+            IEncodeTypeInstruction::XORI { func7, .. } => *func7,
+            IEncodeTypeInstruction::ORI { func7, .. } => *func7,
+            IEncodeTypeInstruction::ANDI { func7, .. } => *func7,
+            IEncodeTypeInstruction::SLLI { func7, .. } => *func7,
+            IEncodeTypeInstruction::SRLI { func7, .. } => *func7,
+            IEncodeTypeInstruction::SRAI { func7, .. } => *func7,
+            IEncodeTypeInstruction::JALR { func7, .. } => *func7,
+            IEncodeTypeInstruction::ECALL { func7, .. } => *func7,
+            IEncodeTypeInstruction::EBREAK { func7, .. } => *func7,
+        }
+    }
+
+    pub fn get_func12(&self) -> u32 {
+        match self {
+            IEncodeTypeInstruction::LB { func12, .. } => *func12,
+            IEncodeTypeInstruction::LH { func12, .. } => *func12,
+            IEncodeTypeInstruction::LW { func12, .. } => *func12,
+            IEncodeTypeInstruction::SLTIU { func12, .. } => *func12,
+            IEncodeTypeInstruction::XORI { func12, .. } => *func12,
+            IEncodeTypeInstruction::ORI { func12, .. } => *func12,
+            IEncodeTypeInstruction::ANDI { func12, .. } => *func12,
+            IEncodeTypeInstruction::SLLI { func12, .. } => *func12,
+            IEncodeTypeInstruction::SRLI { func12, .. } => *func12,
+            IEncodeTypeInstruction::SRAI { func12, .. } => *func12,
+            IEncodeTypeInstruction::JALR { func12, .. } => *func12,
+            IEncodeTypeInstruction::ECALL { func12, .. } => *func12,
+            IEncodeTypeInstruction::EBREAK { func12, .. } => *func12,
+        }
+    }
+
     pub fn get_line_String(bytes: u32) -> String {
         let opcode = bytes & 0b1111111;
-        let func3 = (bytes >> 11) & 0b111;
-        let instruc = Self::all().into_iter().find(|instruction| (instruction.get_opcode() == opcode ) && (instruction.get_func3() == func3));
+        let func3 = (bytes >> 12) & 0b111;
+        let func7 = (bytes >> 25);
+        println!("func 7 {:08b}", func7);
+        let instruc = Self::all().into_iter().find(|instruction| (instruction.get_opcode() == opcode ) && (instruction.get_func3() == func3) /* && (instruction.get_func7() == func7) */);
         match instruc {
             None => return (&"Error type I").to_string(),
             Some(response) => {

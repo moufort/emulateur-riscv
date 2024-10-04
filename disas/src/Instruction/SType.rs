@@ -39,6 +39,5 @@ impl SEncodeTypeInstruction{
                 return response.get_name().to_string();
             }
         }
-        
     }
 }

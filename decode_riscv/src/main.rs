@@ -22,9 +22,18 @@ fn extract_line(file_path: &String){
 
     let mut offset = 0b0000;
 
-    for byte_pair in contents.chunks_exact(4) {
-        // PROBLEME, IL FAUT CHANGER CHUNKS_EXACT CAR SI DERNIER CHUNKS EST > 4 OCTET, ALORS IL EST PAS PRIS, IL FAUDRAIT
-        let short = u32::from_le_bytes([byte_pair[0],byte_pair[1],byte_pair[2],byte_pair[3]]);
+    for byte_pair in contents.chunks(4) {
+        let short = if byte_pair.len() == 4 {
+            // Si nous avons un chunk complet de 4 octets
+            u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]])
+        } else {
+            // Si nous avons un chunk partiel (moins de 4 octets), on complète avec des zéros
+            let mut padded = [0u8; 4];
+            for (i, &byte) in byte_pair.iter().enumerate() {
+                padded[i] = byte;
+            }
+            u32::from_le_bytes(padded)
+        };
         decode_message(short, offset);
         offset = offset + 0b0100;
     }

@@ -20,8 +20,37 @@ impl SbEncodeTypeInstruction{
         ]
     }
 
+    pub fn get_func3(&self) -> u32 {
+        match self {
+            SbEncodeTypeInstruction::BEQ { func3, .. } => *func3,
+            SbEncodeTypeInstruction::BNE { func3, .. } => *func3,
+            SbEncodeTypeInstruction::BLT { func3, .. } => *func3,
+            SbEncodeTypeInstruction::BGE { func3, .. } => *func3,
+            SbEncodeTypeInstruction::BLTU { func3, .. } => *func3,
+            SbEncodeTypeInstruction::BGEU { func3, .. } => *func3,
+        }
+    }
+
+    pub fn get_name(&self) -> &String {
+        match self {
+            SbEncodeTypeInstruction::BEQ { name, .. } => name,
+            SbEncodeTypeInstruction::BNE { name, .. } => name,
+            SbEncodeTypeInstruction::BLT { name, .. } => name,
+            SbEncodeTypeInstruction::BGE { name, .. } => name,
+            SbEncodeTypeInstruction::BLTU { name, .. } => name,
+            SbEncodeTypeInstruction::BGEU { name, .. } => name,
+        }
+    }
+
+
     pub fn get_line_String(bytes: u32) -> String {
-        let func3 = bytes;
-        return String::from("test est ce que ça marche")
+        let func3 = (bytes >> 11) & 0b111;
+        let instruc = Self::all().into_iter().find(|instruction| instruction.get_func3() == func3);
+        match instruc {
+            None => {return (&"Error type S").to_string()},
+            Some(response) => {
+                return response.get_name().to_string();
+            }
+        }
     }
 }
