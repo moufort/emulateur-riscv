@@ -4,6 +4,8 @@ _start:
 	addi x1, x0, 100
 	addi x2, x0, 200
 	
+	add x2, x1, x5
+	
 	lui  a1, %hi(message)
 	addi a0, x0, 0x4
 	

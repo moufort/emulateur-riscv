@@ -43,7 +43,7 @@ fn decode_message(bytes: u32, offset: u32){
     // }
 
     // match InstructionType::instruction_line_String(bytes){
-    //     None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",offset, offset, bytes),
+        // None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",offset, offset, bytes),
     //     Some(response) => {
     //         println!("{response}");
     //     }

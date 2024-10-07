@@ -1,15 +1,9 @@
 mod IType;
-use IType::IEncodeTypeInstruction;
 mod RType;
-use RType::REncodeTypeInstruction;
 mod SbType;
-use SbType::SbEncodeTypeInstruction;
 mod SType;
-use SType::SEncodeTypeInstruction;
 mod UjType;
-use UjType::UjEncodeTypeInstruction;
 mod UType;
-use UType::UEncodeTypeInstruction;
 
 #[derive(Debug)]
 pub enum InstructionType {
@@ -46,12 +40,12 @@ impl InstructionType {
 
     pub fn get_line_String(&self, bytes: u32) -> String {
         match self {
-            InstructionType::I { .. } => IEncodeTypeInstruction::get_line_String(bytes),
-            InstructionType::R { .. } => REncodeTypeInstruction::get_line_String(bytes),
-            InstructionType::S { .. } => SEncodeTypeInstruction::get_line_String(bytes),
-            InstructionType::Sb { .. } => SbEncodeTypeInstruction::get_line_String(bytes),
-            InstructionType::U { .. } => UEncodeTypeInstruction::get_line_String(bytes),
-            InstructionType::Uj { .. } => UjEncodeTypeInstruction::get_line_String(bytes),
+            InstructionType::I { .. } => IType::get_line_String(bytes),
+            InstructionType::R { .. } => RType::get_line_String(bytes),
+            InstructionType::S { .. } => SType::get_line_String(bytes),
+            InstructionType::Sb { .. } => SbType::get_line_String(bytes),
+            InstructionType::U { .. } => UType::get_line_String(bytes),
+            InstructionType::Uj { .. } => UjType::get_line_String(bytes),
         }
     }
 
@@ -64,6 +58,6 @@ impl InstructionType {
                 return response.get_line_String(bytes);
             }
         }
-        // PEUT ETRE RETOURNER DIRECTEMENT INSTRUCT
+        // Utiliser avec un objet Result<> dans les fichiers instrucion
     }
 }
