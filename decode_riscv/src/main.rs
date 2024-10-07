@@ -14,7 +14,7 @@ fn main() {
 }
 
 fn show_help(){
-    let contents = fs::read_to_string("./res/decode_riscv_help.txt")
+    let contents = fs::read_to_string("../res/decode_riscv_help.txt")
         .expect("Should have been able to read the file");
 
     println!("{contents}");
