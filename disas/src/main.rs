@@ -2,7 +2,6 @@ use std::env;
 use std::fs;
 
 mod Instruction;
-use Instruction::InstructionType;
 
 fn main() {
     // Récupérer le 1er argument passé en paramètre
@@ -48,7 +47,7 @@ fn decode_message(bytes: u32, offset: u32){
     //         println!("{response}");
     //     }
     // }
-    println!("{}", InstructionType::instruction_line_String(bytes));
+    println!("{}", Instruction::instruction_line_String(bytes));
 }
 
 fn show_help(){
