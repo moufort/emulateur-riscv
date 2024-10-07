@@ -1,8 +1,5 @@
 use std::env;
 use std::fs;
-mod Instructions;
-
-use Instructions::InstructionDefinition;
 
 fn main() {
     // Récupérer le 1er argument passé en paramètre
@@ -14,6 +11,13 @@ fn main() {
         println!("{file_path}");
         extract_line(file_path);
     }
+}
+
+fn show_help(){
+    let contents = fs::read_to_string("./res/decode_riscv_help.txt")
+        .expect("Should have been able to read the file");
+
+    println!("{contents}");
 }
 
 fn extract_line(file_path: &String){
@@ -41,20 +45,27 @@ fn extract_line(file_path: &String){
 
 fn decode_message(bytes: u32, offset: u32){
     let opcode = bytes & 0b111_1111;
-    match InstructionDefinition::from_opcode(opcode) {
+    match from_opcode(opcode) {
         // CE N'EST PAS L'OPCODE APRÉS INSTRUCTION, JSP CE QU'IL FAUT METTRE
         None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",opcode, offset, bytes),
-        Some(instruct) => {
-            let encoding = instruct.get_encoding();
-            let name = instruct.get_name();
-            println!("{:08x}, {:08x}, {name}, {:?}",offset,bytes, encoding);
+        Some(string) => {
+            println!("{:08x}, {:08x}, {string}", offset, bytes);
         }
     }
 }
 
-fn show_help(){
-    let contents = fs::read_to_string("./res/decode_riscv_help.txt")
-        .expect("Should have been able to read the file");
-
-    println!("{contents}");
+fn from_opcode(opcode: u32) -> Option<InstructionDefinition> {
+    match opcode {
+        0b1100011 => String::from("BRANCH,S_B"),
+        0b1100111 => String::from("JALR,I"),
+        0b0000011 => String::from("LOAD,I"),
+        0b0001111 => String::from("MISCMEM,I"),
+        0b0010011 => String::from("OPIMM,I"),
+        0b1110011 => String::from("SYSTEM,I"),
+        0b1101111 => String::from("JAL,U"),
+        0b0110011 => String::from("OP,R"),
+        0b0100011 => String::from("STORE,S"),
+        0b0010111 => String::from("AUIPC,U"),
+        0b0110111 => String::from("LUI,U"),
+    }
 }
