@@ -28,11 +28,11 @@ fn get_line_String(bytes: u32) -> String {
     }
 }
 
-fn instruction_line_String(bytes: u32) -> String {
+fn instruction_line_String(bytes: u32) -> Result<String, _> {
     let instruct = get_line_String(bytes);
     // Utiliser avec un objet Result<> dans les fichiers instrucion pour faire un match avec possibilité de remonter l'erreur
     match instruct {
-        None => String::from(""),
-        Some(response) => response
+        None => Err(),
+        Some(response) => Ok(response)
     }
 }
