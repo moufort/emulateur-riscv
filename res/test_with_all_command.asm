@@ -1,12 +1,3 @@
-.section .data
-var1: .word 5
-var2: .word 10
-var3: .word 20
-var4: .word 30
-
-.section .text
-.global _start
-
 _start:
     # --- Arithmetic instructions ---
     add x1, x2, x3       # x1 = x2 + x3
@@ -47,9 +38,9 @@ _start:
     beq x5, x6, equal_label     # Branch if equal
     bne x7, x8, not_equal_label # Branch if not equal
     blt x9, x10, less_label     # Branch if less than
-    bge x11, x12, greater_equal_label # Branch if greater than or equal
-    bltu x13, x14, unsigned_less_label # Branch if less than unsigned
-    bgeu x15, x16, unsigned_greater_equal_label # Branch if greater than or equal unsigned
+    bge x11, x12, equal_label # Branch if greater than or equal
+    bltu x13, x14, less_label # Branch if less than unsigned
+    bgeu x15, x16, equal_label # Branch if greater than or equal unsigned
 
 equal_label:
     jal x17, end_label     # Jump and link
