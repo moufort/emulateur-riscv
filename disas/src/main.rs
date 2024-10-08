@@ -30,36 +30,17 @@ fn extract_line(file_path: &String){
 }
 
 fn decode_message(bytes: u32, offset: u32){
-    // let opcode = bytes & 0b111_1111;
-    // match InstructionType::from_opcode(opcode) {
-    //     // CE N'EST PAS L'OPCODE APRÉS INSTRUCTION, JSP CE QU'IL FAUT METTRE
-    //     None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",opcode, offset, bytes),
-    //     Some(instruct) => {
-    //         let encoding = instruct.get_encoding();
-    //         let name = instruct.get_name();
-    //         println!("{:08x}, {:08x}, {name}, {:?}",offset,bytes, encoding);
-    //     }
-    // }
-
-    // match InstructionType::instruction_line_String(bytes){
-    //     None => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",offset, offset, bytes),
-    //     Some(response) => {
-    //         println!("{response}");
-    //     }
-    // }
-
-    // match InstructionType::instruction_line_String(bytes){
-    //     Err => println!("Instruction 0x{:08x} is not supported at offset {:08x} for word {:08x}",offset, offset, bytes),
-    //     Ok(response) => {
-    //         println!("{response}");
-    //     }
-    // }
-    println!("{}", Instruction::instruction_line_String(bytes));
+    let opcode = bytes & 0b111_1111;
+    match InstructionType::instruction_line_String(bytes){
+        Err(_err) => println!("instruction set error: invalid opcode: error value: 0x{:x} for {:08x} at offset {:08x}",opcode, bytes, offset),
+        Ok(response) => {
+            println!("{response}");
+        }
+    }
 }
 
 fn show_help(){
-    let contents = fs::read_to_string("../res/decode_riscv_help.txt")
+    let contents = fs::read_to_string("../res/disas_help.txt")
         .expect("Should have been able to read the file");
-
     println!("{contents}");
 }
