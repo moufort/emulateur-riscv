@@ -1,0 +1,59 @@
+use std::env;
+use std::fs;
+
+mod Instruction;
+mod Cpu;
+
+fn main() {
+    // Récupérer le 1er argument passé en paramètre
+    let args: Vec<String> = env::args().collect();
+    if args.len() > 1 && &args[1] == "-h" {
+        show_help();
+    } else {
+        let file_path = &args[args.len() - 1];
+        init_emul(file_path);
+    }
+}
+
+fn init_emul(file_path: &String){
+
+
+    let memoire = [u8; 512 * 1024];
+    let cpu = Cpu::init();
+    // LIRE UN FICHIER
+    let contents = fs::read(file_path).unwrap();
+
+    let taille_a_copier = contents.len().min(memoire.len());
+
+    // Copier les données dans le tableau memoire
+    memoire[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
+
+    emu_loop(cpu, memoire);
+}
+
+fn decode_message(bytes: u32, offset: u32){
+    let opcode = bytes & 0b111_1111;
+    match Instruction::instruction_line_String(bytes){
+        Err(_err) => println!("instruction set error: invalid opcode: error value: 0x{:x} for {:08x} at offset {:08x}",opcode, bytes, offset),
+        Ok(response) => {
+            println!("{:08x}: {response}", offset);
+        }
+    }
+}
+
+fn show_help(){
+    let contents = fs::read_to_string("../res/disas_help.txt")
+        .expect("Should have been able to read the file");
+    println!("{contents}");
+}
+
+fn emu_loop(cpu: Cpu, memoire: [u8; 512 * 1024]) {
+    // boucle infinie
+    loop {
+        // uint32_t instruction_ptr = (uint32_t *) &memoire[state->pc];
+        // uin32_t instruction = *instruction_ptr;
+        // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
+        // l'instruction suivante
+        Instruction::execute(instruction, cpu, memoire);
+    }
+}
