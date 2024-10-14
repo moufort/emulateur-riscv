@@ -3,6 +3,7 @@ use std::fs;
 
 mod Instruction;
 mod Cpu;
+use crate::Cpu::Cpu;
 
 fn main() {
     // Récupérer le 1er argument passé en paramètre
@@ -47,13 +48,13 @@ fn show_help(){
     println!("{contents}");
 }
 
-fn emu_loop(cpu: Cpu, memoire: [u8; 512 * 1024]) {
+fn emu_loop(cpu: Cpu, memoire: &[u8]) {
     // boucle infinie
     loop {
-        // uint32_t instruction_ptr = (uint32_t *) &memoire[state->pc];
-        // uin32_t instruction = *instruction_ptr;
+        let instruction_ptr = &memoire[cpu.pc];
+        let instruction = &instruction_ptr;
         // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
         // l'instruction suivante
-        Instruction::execute(instruction, cpu, memoire);
+        Instruction::execute_line_String(instruction, cpu, memoire);
     }
 }

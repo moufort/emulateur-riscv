@@ -1,4 +1,28 @@
+use crate::Cpu::Cpu;
+
 pub fn get_line_String(bytes: u32) -> String {
+    let rd = (bytes >> 7) & 0b11111;
+    let func3 = (bytes >> 12) & 0b111;
+    let rs1 = (bytes >> 15) & 0b11111;
+    let rs2 = (bytes >> 20) & 0b11111;
+    let func7 = bytes >> 25;
+
+    match (func3, func7) {
+        (0b000, 0b0000000) => String::from(&format!("add          x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b000, 0b0100000) => String::from(&format!("sub          x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b001, 0b0000000) => String::from(&format!("sll          x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b010, 0b0000000) => String::from(&format!("slt          x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b011, 0b0000000) => String::from(&format!("sltu         x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b100, 0b0000000) => String::from(&format!("xor          x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b101, 0b0000000) => String::from(&format!("srl          x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b101, 0b0100000) => String::from(&format!("sra          x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b110, 0b0000000) => String::from(&format!("or           x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b111, 0b0000000) => String::from(&format!("and          x{}, x{}, x{}", rd, rs1, rs2)),
+        _ => String::from("error"),
+    }
+}
+
+pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]){
     let rd = (bytes >> 7) & 0b11111;
     let func3 = (bytes >> 12) & 0b111;
     let rs1 = (bytes >> 15) & 0b11111;
