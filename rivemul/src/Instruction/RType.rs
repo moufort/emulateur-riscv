@@ -30,16 +30,16 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]){
     let func7 = bytes >> 25;
 
     match (func3, func7) {
-        (0b000, 0b0000000) => String::from(&format!("add          x{}, x{}, x{}", rd, rs1, rs2)),
-        (0b000, 0b0100000) => String::from(&format!("sub          x{}, x{}, x{}", rd, rs1, rs2)),
-        (0b001, 0b0000000) => String::from(&format!("sll          x{}, x{}, x{}", rd, rs1, rs2)),
-        (0b010, 0b0000000) => String::from(&format!("slt          x{}, x{}, x{}", rd, rs1, rs2)),
-        (0b011, 0b0000000) => String::from(&format!("sltu         x{}, x{}, x{}", rd, rs1, rs2)),
-        (0b100, 0b0000000) => String::from(&format!("xor          x{}, x{}, x{}", rd, rs1, rs2)),
-        (0b101, 0b0000000) => String::from(&format!("srl          x{}, x{}, x{}", rd, rs1, rs2)),
-        (0b101, 0b0100000) => String::from(&format!("sra          x{}, x{}, x{}", rd, rs1, rs2)),
-        (0b110, 0b0000000) => String::from(&format!("or           x{}, x{}, x{}", rd, rs1, rs2)),
-        (0b111, 0b0000000) => String::from(&format!("and          x{}, x{}, x{}", rd, rs1, rs2)),
+        (0b000, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(i32::from(rs1) + i32::from(rs2))), // ADD
+        (0b000, 0b0100000) => cpu.set_regs_value_at(rd, u32::from(i32::from(rs1) - i32::from(rs2))), // SUB
+        (0b001, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(rs1) << rs2), // SLL
+        (0b010, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(i32::from(rs1) < i32::from(rs2))), // SLT
+        (0b011, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(rs1) < u32::from(rs2)), // SLTU
+        (0b100, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(i32::from(rs1) ^ i32::from(rs2))), // XOR
+        (0b101, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(rs1) >> rs2), // SRL
+        (0b101, 0b0100000) => cpu.set_regs_value_at(rd, u32::from(i32::from(rs1) >> rs2)), // SRA
+        (0b110, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(rs1) | u32::from(rs2)), // OR
+        (0b111, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(rs1) & u32::from(rs2)), // AND
         _ => String::from("error"),
     }
 }

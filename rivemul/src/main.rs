@@ -3,7 +3,7 @@ use std::fs;
 
 mod Instruction;
 mod Cpu;
-use crate::Cpu::Cpu;
+use crate::Cpu::Cpu as OtherCpu;
 
 fn main() {
     // Récupérer le 1er argument passé en paramètre
@@ -20,7 +20,7 @@ fn init_emul(file_path: &String){
 
 
     let memoire = [u8; 512 * 1024];
-    let cpu = Cpu::init();
+    let cpu = OtherCpu::init();
     // LIRE UN FICHIER
     let contents = fs::read(file_path).unwrap();
 
@@ -48,10 +48,10 @@ fn show_help(){
     println!("{contents}");
 }
 
-fn emu_loop(cpu: Cpu, memoire: &[u8]) {
+fn emu_loop(cpu: OtherCpu, memoire: &[u8]) {
     // boucle infinie
     loop {
-        let instruction_ptr = &memoire[cpu.pc];
+        let instruction_ptr = &memoire[cpu.get_pc()];
         let instruction = &instruction_ptr;
         // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
         // l'instruction suivante

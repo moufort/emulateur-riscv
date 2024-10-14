@@ -15,7 +15,7 @@ impl Cpu{
         }
     }
 
-    pub fn get_regs_value_at(&self, index: u32){
+    pub fn get_regs_value_at(&self, index: u32) -> u32{
         return self.regs[index]
     }
 
@@ -23,7 +23,11 @@ impl Cpu{
         self.regs[index] = value;
     }
 
-    pub fn get_pc(&self, u32 index){
-        return self.regs[index]
+    pub fn get_pc(&self) -> u32{
+        return self.pc;
+    }
+
+    pub fn set_pc(&mut self, value: u32){
+        self.pc = value;
     }
 }

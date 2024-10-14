@@ -27,7 +27,8 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]){
 
     let imm = imm_1_10 << 1 | imm_11 << 11 | imm_12_19 << 12 | imm_20 << 20;
     match opcode {
-        0b1101111 => String::from(&format!("jal          x{}, {}    // 0x{:x}", rd, imm, imm)),
+        0b1101111 => {cpu.set_regs_value_at(rd, cpu.get_pc() /* ajouter une taille de jsp quoi (length(inst)) */);
+        cpu.set_pc(cpu.get_pc()+ 0b0100);}, // JAL
         _ => String::from("error"),
     }
 }

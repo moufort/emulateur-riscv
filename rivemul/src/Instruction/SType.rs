@@ -27,9 +27,9 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]){
     
     let imm =  imm_0_4 << 0 | imm_11 << 11;
     match func3 {
-        0b000 => String::from(&format!("sb           x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
-        0b001 => String::from(&format!("sh           x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
-        0b010 => String::from(&format!("sw           x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
+        0b000 => memoire[rs1 + 0b0100] = rs2 & 0xff, // SB
+        0b001 => memoire[rs1 + 0b0100] = rs2 & 0xffff, // SH
+        0b010 => memoire[rs1 + 0b0100] = rs2, // SW
         _ => String::from("error"),
     }
 }

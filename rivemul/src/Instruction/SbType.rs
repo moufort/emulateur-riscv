@@ -36,12 +36,12 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]){
     let imm = imm_1_4 << 1 | imm_5_10 << 5 | imm_11 << 11 | imm_12 << 12;
 
     match func3 {
-        0b000 => String::from(&format!("beq          x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
-        0b001 => String::from(&format!("bne          x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
-        0b100 => String::from(&format!("blt          x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
-        0b101 => String::from(&format!("bge          x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
-        0b110 => String::from(&format!("bltu         x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
-        0b111 => String::from(&format!("bgeu         x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
+        0b000 => if rs1 == rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}, // BEQ
+        0b001 => if rs1 != rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}, // BNE
+        0b100 => if rs1 < rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}, // BLT
+        0b101 => if rs1 >= rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}, // BGE
+        0b110 => if rs1 < rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}, // BLTU
+        0b111 => if rs1 >= rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}, // BGEU
         _ => String::from("error"),
     }
 }
