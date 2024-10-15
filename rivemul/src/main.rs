@@ -29,7 +29,7 @@ fn init_emul(file_path: &String){
     // Copier les données dans le tableau memoire
     memoire[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
 
-    emu_loop(cpu, memoire);
+    emu_loop(&cpu, memoire);
 }
 
 fn decode_message(bytes: u32, offset: u32){
@@ -48,13 +48,12 @@ fn show_help(){
     println!("{contents}");
 }
 
-fn emu_loop(cpu: OtherCpu, memoire: &[u8]) {
+fn emu_loop(cpu: &OtherCpu, memoire: &[u8]) {
     // boucle infinie
     loop {
-        let instruction_ptr = &memoire[cpu.get_pc()];
-        let instruction = &instruction_ptr;
+        cpu.set_pc(u32::from_le_bytes(memoire[usize::from_le(cpu.get_pc()).try_into().unwrap() .. usize::from_le(cpu.get_pc() + 0b0100).try_into().unwrap()]));
         // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
         // l'instruction suivante
-        Instruction::execute_line_String(instruction, cpu, memoire);
+        Instruction::execute_line_String(cpu.get_pc(), &cpu, memoire);
     }
 }

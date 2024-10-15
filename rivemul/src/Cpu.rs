@@ -16,11 +16,11 @@ impl Cpu{
     }
 
     pub fn get_regs_value_at(&self, index: u32) -> u32{
-        return self.regs[index]
+        return self.regs[usize::from_le(index.try_into().unwrap())]
     }
 
     pub fn set_regs_value_at(&self, index: u32, value: u32){
-        self.regs[index] = value;
+        self.regs[usize::from_le(index.try_into().unwrap())] = value;
     }
 
     pub fn get_pc(&self) -> u32{

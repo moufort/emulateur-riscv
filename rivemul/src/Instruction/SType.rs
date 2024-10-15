@@ -17,7 +17,7 @@ pub fn get_line_String(bytes: u32) -> String {
     }
 }
 
-pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) -> Result<(), String> {
+pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &[u8]) -> Result<(), String> {
     let func3 = (bytes >> 12) & 0b111;
     let rs1 = (bytes >> 15) & 0b11111;
     let rs2 = (bytes >> 20) & 0b11111;
@@ -27,9 +27,9 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) -> Result<(), String> {
     
     let imm =  imm_0_4 << 0 | imm_11 << 11;
     match func3 {
-        0b000 => memoire[rs1 + 0b0100] = rs2 & 0xff , // SB
-        0b001 => memoire[rs1 + 0b0100] = rs2 & 0xffff , // SH
-        0b010 => memoire[rs1 + 0b0100] = rs2 , // SW
-        Err(e) => Err(e),
+        0b000 => {memoire[usize::from_le((rs1 + 0b0100))..usize::from_le((rs1 + 0b1000))].copy_from_slice(&(rs2 & 0xff).to_le_bytes());Ok(())}, // SB
+        0b001 => {memoire[usize::from_le((rs1 + 0b0100))..usize::from_le((rs1 + 0b1000))].copy_from_slice(&(rs2 & 0xffff).to_le_bytes());Ok(())}, // SH
+        0b010 => {memoire[usize::from_le((rs1 + 0b0100))..usize::from_le((rs1 + 0b1000))].copy_from_slice(&(rs2).to_le_bytes());Ok(())}, // SW
+        _ => Err(String::from("error")),
     }
 }

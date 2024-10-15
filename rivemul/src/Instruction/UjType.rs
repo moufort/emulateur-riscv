@@ -16,7 +16,7 @@ pub fn get_line_String(bytes: u32) -> String {
     }
 }
 
-pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) -> Result<(), String> {
+pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &[u8]) -> Result<(), String> {
     let opcode = bytes & 0b1111111;
     let rd = (bytes >> 7) & 0b11111;
 
@@ -28,7 +28,7 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) -> Result<(), String> {
     let imm = imm_1_10 << 1 | imm_11 << 11 | imm_12_19 << 12 | imm_20 << 20;
     match opcode {
         0b1101111 => {cpu.set_regs_value_at(rd, cpu.get_pc() /* ajouter une taille de jsp quoi (length(inst)) */);
-        cpu.set_pc(cpu.get_pc()+ 0b0100);}, // JAL
-        Err(e) => Err(e),
+        cpu.set_pc(cpu.get_pc()+ 0b0100);Ok(())}, // JAL
+        _ => Err(String::from("error")),
     }
 }

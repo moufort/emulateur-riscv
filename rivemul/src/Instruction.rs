@@ -45,26 +45,26 @@ pub fn instruction_line_String(bytes: u32) -> Result<String, String> {
     }
 }
 
-pub fn execute_line_String(bytes: u32, cpu: OtherCpu, memoire: &[u8]) -> Result<(),String> {
+pub fn execute_line_String(bytes: u32, cpu: &OtherCpu, memoire: &[u8]) -> Result<(),String> {
     let opcode = bytes & 0b1111111;
     match opcode {
         // I Type
-        0b0000011 => IType::execute(bytes, cpu, memoire),
-        0b0001111 => IType::execute(bytes, cpu, memoire),
-        0b0010011 => IType::execute(bytes, cpu, memoire),
-        0b1100111 => IType::execute(bytes, cpu, memoire),
-        0b1110011 => IType::execute(bytes, cpu, memoire),
+        0b0000011 => IType::execute(bytes, &cpu, memoire),
+        0b0001111 => IType::execute(bytes, &cpu, memoire),
+        0b0010011 => IType::execute(bytes, &cpu, memoire),
+        0b1100111 => IType::execute(bytes, &cpu, memoire),
+        0b1110011 => IType::execute(bytes, &cpu, memoire),
         // R Type
-        0b0110011 => RType::execute(bytes, cpu, memoire),
+        0b0110011 => RType::execute(bytes, &cpu, memoire),
         // S Type
-        0b0100011 => SType::execute(bytes, cpu, memoire),
+        0b0100011 => SType::execute(bytes, &cpu, memoire),
         // Sb Type
-        0b1100011 => SbType::execute(bytes, cpu, memoire),
+        0b1100011 => SbType::execute(bytes, &cpu, memoire),
         // U Type
-        0b0010111 => UType::execute(bytes, cpu, memoire),
-        0b0110111 => UType::execute(bytes, cpu, memoire),
+        0b0010111 => UType::execute(bytes, &cpu, memoire),
+        0b0110111 => UType::execute(bytes, &cpu, memoire),
         // Uj Type
-        0b1101111 => UjType::execute(bytes, cpu, memoire),
+        0b1101111 => UjType::execute(bytes, &cpu, memoire),
         _ => Err(String::from("error")),
     }
 }
