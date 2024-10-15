@@ -46,15 +46,13 @@ pub fn get_line_String(bytes: u32) -> String {
     }
 }
 
-pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) Result<String,String>{
+pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) -> Result<(),String>{
     let opcode = bytes & 0b1111111;
     let rd = (bytes >> 7) & 0b11111;
     let func3 = (bytes >> 12) & 0b111;
     let rs1 = (bytes >> 15) & 0b11111;
     let func7 = bytes >> 25;
     let imm = bytes >> 20;
-
-    let response = "ok";
 
     // RECUPERE VALEUR IMMEDIATE
 
@@ -77,7 +75,7 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) Result<String,String>{
             match func7{
                 0b0000000 => cpu.set_regs_value_at(rd, u32::from(rs1) >> i32::from(imm)), // SLRI
                 0b0100000 => cpu.set_regs_value_at(rd, u32::from(i32::from(rs1) >> i32::from(imm))), // SLLI
-                _ => Err("error"),
+                Err(e) => Err(e),
             }
         },
 
@@ -91,8 +89,6 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) Result<String,String>{
         //         _ => String::from("error"),
         //     }
         // },
-        _ => Err("error"),
+        Err(e) => Err(e),
     }
-
-    Ok(response);
 }

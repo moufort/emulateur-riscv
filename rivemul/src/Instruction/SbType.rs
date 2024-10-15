@@ -23,7 +23,7 @@ pub fn get_line_String(bytes: u32) -> String {
     }
 }
 
-pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]){
+pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) -> Result<(), String> {
     let func3 = (bytes >> 12) & 0b111;
     let rs1 = (bytes >> 15) & 0b11111;
     let rs2 = (bytes >> 20) & 0b11111;
@@ -43,5 +43,6 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]){
         0b110 => if rs1 < rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}, // BLTU
         0b111 => if rs1 >= rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}, // BGEU
         _ => String::from("error"),
+        Err(e) => Err(e),
     }
 }

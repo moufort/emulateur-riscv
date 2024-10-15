@@ -22,7 +22,7 @@ pub fn get_line_String(bytes: u32) -> String {
     }
 }
 
-pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]){
+pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]) -> Result<(), String> {
     let rd = (bytes >> 7) & 0b11111;
     let func3 = (bytes >> 12) & 0b111;
     let rs1 = (bytes >> 15) & 0b11111;
@@ -40,6 +40,6 @@ pub fn execute(bytes: u32, cpu: &Cpu, memoire: &[u8]){
         (0b101, 0b0100000) => cpu.set_regs_value_at(rd, u32::from(i32::from(rs1) >> rs2)), // SRA
         (0b110, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(rs1) | u32::from(rs2)), // OR
         (0b111, 0b0000000) => cpu.set_regs_value_at(rd, u32::from(rs1) & u32::from(rs2)), // AND
-        _ => String::from("error"),
+        Err(e) => Err(e),
     }
 }
