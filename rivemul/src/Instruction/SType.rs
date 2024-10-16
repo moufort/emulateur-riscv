@@ -27,9 +27,9 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &[u8]) -> Result<(), String> 
     
     let imm =  imm_0_4 << 0 | imm_11 << 11;
     match func3 {
-        0b000 => {memoire[usize::from_le((rs1 + 0b0100))..usize::from_le((rs1 + 0b1000))].copy_from_slice(&(rs2 & 0xff).to_le_bytes());Ok(())}, // SB
-        0b001 => {memoire[usize::from_le((rs1 + 0b0100))..usize::from_le((rs1 + 0b1000))].copy_from_slice(&(rs2 & 0xffff).to_le_bytes());Ok(())}, // SH
-        0b010 => {memoire[usize::from_le((rs1 + 0b0100))..usize::from_le((rs1 + 0b1000))].copy_from_slice(&(rs2).to_le_bytes());Ok(())}, // SW
+        0b000 => {memoire[usize::from_le(rs1 + 0b0100)..usize::from_le(rs1 + 0b1000)].copy_from_slice(&(rs2 & 0xff).to_le_bytes());Ok(())}, // SB
+        0b001 => {memoire[usize::from_le(rs1 + 0b0100)..usize::from_le(rs1 + 0b1000)].copy_from_slice(&(rs2 & 0xffff).to_le_bytes());Ok(())}, // SH
+        0b010 => {memoire[usize::from_le(rs1 + 0b0100)..usize::from_le(rs1 + 0b1000)].copy_from_slice(&(rs2).to_le_bytes());Ok(())}, // SW
         _ => Err(String::from("error")),
     }
 }

@@ -18,8 +18,8 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &[u8]) -> Result<(), String>{
     let imm12 = bytes >> 12;
     let imm = 0b000000000000 << 0 | imm12 << 12;
     match opcode {
-        0b0010111 => {cpu.set_regs_value_at(rd, imm);Ok(())}, // auipc
-        0b0110111 => {cpu.set_regs_value_at(rd, cpu.get_pc() + 0b0100);Ok(())}, // lui
-        _ => Err(String::from("error")),,
+        0b0010111 => {cpu.set_regs_unsigned_value_at(rd, imm);Ok(())}, // auipc
+        0b0110111 => {cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() + 0b0100);Ok(())}, // lui
+        _ => Err(String::from("error")),
     }
 }

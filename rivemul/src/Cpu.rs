@@ -19,7 +19,27 @@ impl Cpu{
         return self.regs[usize::from_le(index.try_into().unwrap())]
     }
 
-    pub fn set_regs_value_at(&self, index: u32, value: u32){
+    pub fn set_regs_unsigned_value_at(&self, index: u32, value: u32){
+        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    }
+    
+    pub fn set_regs_unsigned_16_value_at(&self, index: u32, value: u16){
+        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    }
+    
+    pub fn set_regs_unsigned_8_value_at(&self, index: u32, value: u8){
+        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    }
+    
+    pub fn set_regs_signed_value_at(&self, index: u32, value: i32){
+        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    }
+
+    pub fn set_regs_signed_16_value_at(&self, index: u32, value: i16){
+        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    }
+
+    pub fn set_regs_signed_8_value_at(&self, index: u32, value: i8){
         self.regs[usize::from_le(index.try_into().unwrap())] = value;
     }
 

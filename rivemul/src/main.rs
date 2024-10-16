@@ -19,7 +19,7 @@ fn main() {
 fn init_emul(file_path: &String){
 
 
-    let memoire = [u8; 512 * 1024];
+    let memoire: [u8; 512 * 1024] = [0b0; 512 * 1024];
     let cpu = OtherCpu::init();
     // LIRE UN FICHIER
     let contents = fs::read(file_path).unwrap();
