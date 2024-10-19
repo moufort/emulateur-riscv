@@ -22,7 +22,7 @@ pub fn get_line_String(bytes: u32) -> String {
     }
 }
 
-pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &[u8]) -> Result<(), String> {
+pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(), String> {
     let rd = (bytes >> 7) & 0b11111;
     let func3 = (bytes >> 12) & 0b111;
     let unsigned_rs1 = (bytes >> 15) & 0b11111;
@@ -33,16 +33,16 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &[u8]) -> Result<(), String> 
     let signed_rs2 = i32::from_be_bytes(((bytes >> 20) & 0b11111).to_be_bytes());
 
     match (func3, func7) {
-        (0b000, 0b0000000) => {cpu.set_regs_signed_value_at(rd, signed_rs1 + signed_rs2);Ok(())}, // ADD
-        (0b000, 0b0100000) => {cpu.set_regs_signed_value_at(rd, signed_rs1 - signed_rs2);Ok(())}, // SUB
-        (0b001, 0b0000000) => {cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 << unsigned_rs2);Ok(())}, // SLL
-        (0b010, 0b0000000) => {cpu.set_regs_signed_value_at(rd, signed_rs1 < signed_rs2);Ok(())}, // SLT
-        (0b011, 0b0000000) => {cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 < unsigned_rs2);Ok(())}, // SLTU
-        (0b100, 0b0000000) => {cpu.set_regs_signed_value_at(rd, signed_rs1 ^ signed_rs2);Ok(())}, // XOR
-        (0b101, 0b0000000) => {cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 >> unsigned_rs2);Ok(())}, // SRL
-        (0b101, 0b0100000) => {cpu.set_regs_signed_value_at(rd, signed_rs1 >> unsigned_rs2);Ok(())}, // SRA
-        (0b110, 0b0000000) => {cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 | unsigned_rs2);Ok(())}, // OR
-        (0b111, 0b0000000) => {cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 & unsigned_rs2);Ok(())}, // AND
+        (0b000, 0b0000000) => cpu.set_regs_signed_value_at(rd, signed_rs1 + signed_rs2), // ADD
+        (0b000, 0b0100000) => cpu.set_regs_signed_value_at(rd, signed_rs1 - signed_rs2), // SUB
+        (0b001, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 << unsigned_rs2), // SLL
+        (0b010, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, u32::from(signed_rs1 < signed_rs2)), // SLT
+        (0b011, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, u32::from(unsigned_rs1 < unsigned_rs2)), // SLTU
+        (0b100, 0b0000000) => cpu.set_regs_signed_value_at(rd, signed_rs1 ^ signed_rs2), // XOR
+        (0b101, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 >> unsigned_rs2), // SRL
+        (0b101, 0b0100000) => cpu.set_regs_signed_value_at(rd, signed_rs1 >> unsigned_rs2), // SRA 
+        (0b110, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 | unsigned_rs2), // OR
+        (0b111, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 & unsigned_rs2), // AND
         _ => Err(String::from("error")),
     }
 }

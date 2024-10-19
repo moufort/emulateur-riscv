@@ -12,14 +12,14 @@ pub fn get_line_String(bytes: u32) -> String {
     }
 }
 
-pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &[u8]) -> Result<(), String>{
+pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(), String>{
     let opcode = bytes & 0b1111111;
     let rd = (bytes >> 7) & 0b11111;
     let imm12 = bytes >> 12;
     let imm = 0b000000000000 << 0 | imm12 << 12;
     match opcode {
-        0b0010111 => {cpu.set_regs_unsigned_value_at(rd, imm);Ok(())}, // auipc
-        0b0110111 => {cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() + 0b0100);Ok(())}, // lui
+        0b0010111 => cpu.set_regs_unsigned_value_at(rd, imm), // auipc
+        0b0110111 => cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() + 0b0100), // lui
         _ => Err(String::from("error")),
     }
 }

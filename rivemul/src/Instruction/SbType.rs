@@ -23,17 +23,10 @@ pub fn get_line_String(bytes: u32) -> String {
     }
 }
 
-pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &[u8]) -> Result<(), String> {
+pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(), String> {
     let func3 = (bytes >> 12) & 0b111;
     let rs1 = (bytes >> 15) & 0b11111;
     let rs2 = (bytes >> 20) & 0b11111;
-
-    let imm_11 = (bytes >> 7) & 0x1;
-    let imm_1_4 = (bytes >> 8) & 0xf;
-    let imm_5_10 = (bytes >> 25) & 0x3f;
-    let imm_12 = (bytes >> 31) & 0x1;
-
-    let imm = imm_1_4 << 1 | imm_5_10 << 5 | imm_11 << 11 | imm_12 << 12;
 
     match func3 {
         0b000 => {if rs1 == rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BEQ
@@ -42,6 +35,6 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &[u8]) -> Result<(), String> 
         0b101 => {if rs1 >= rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BGE
         0b110 => {if rs1 < rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BLTU
         0b111 => {if rs1 >= rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BGEU
-        _ => String::from("error"),
+        _ => Err(String::from("error")),
     }
 }

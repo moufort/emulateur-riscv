@@ -19,28 +19,46 @@ impl Cpu{
         return self.regs[usize::from_le(index.try_into().unwrap())]
     }
 
-    pub fn set_regs_unsigned_value_at(&self, index: u32, value: u32){
-        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    pub fn set_regs_unsigned_value_at(&mut self, index: u32, value: u32) -> Result<(), String> {
+        match usize::try_from(index){
+            Ok(usize_format_index) => {self.regs[usize_format_index..usize_format_index+4].copy_from_slice(&[value]); Ok(())},// Si erreur dans arrangement des bytes, essayer avec to_be_bytes
+            Err(_e) => Err(String::from("error")),
+        }
     }
     
-    pub fn set_regs_unsigned_16_value_at(&self, index: u32, value: u16){
-        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    pub fn set_regs_unsigned_16_value_at(&mut self, index: u32, value: u16) -> Result<(), String> {
+        match u32::try_from(value){
+            Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+            Err(_e) => Err(String::from("error")),
+        }
     }
     
-    pub fn set_regs_unsigned_8_value_at(&self, index: u32, value: u8){
-        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    pub fn set_regs_unsigned_8_value_at(&mut self, index: u32, value: u8) -> Result<(), String> {
+        match u32::try_from(value){
+            Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+            Err(_e) => Err(String::from("error")),
+        }
     }
     
-    pub fn set_regs_signed_value_at(&self, index: u32, value: i32){
-        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    pub fn set_regs_signed_value_at(&mut self, index: u32, value: i32) -> Result<(), String> {
+        match u32::try_from(value){
+            Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+            Err(_e) => Err(String::from("error")),
+        }
     }
 
-    pub fn set_regs_signed_16_value_at(&self, index: u32, value: i16){
-        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    pub fn set_regs_signed_16_value_at(&mut self, index: u32, value: i16) -> Result<(), String> {
+        match u32::try_from(value){
+            Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+            Err(_e) => Err(String::from("error")),
+        }
     }
 
-    pub fn set_regs_signed_8_value_at(&self, index: u32, value: i8){
-        self.regs[usize::from_le(index.try_into().unwrap())] = value;
+    pub fn set_regs_signed_8_value_at(&mut self, index: u32, value: i8) -> Result<(), String> {
+        match u32::try_from(value){
+            Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+            Err(_e) => Err(String::from("error")),
+        }
     }
 
     pub fn get_pc(&self) -> u32{

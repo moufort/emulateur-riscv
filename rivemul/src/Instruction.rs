@@ -45,7 +45,7 @@ pub fn instruction_line_String(bytes: u32) -> Result<String, String> {
     }
 }
 
-pub fn execute_line_String(bytes: u32, cpu: &mut OtherCpu, memoire: &[u8]) -> Result<(),String> {
+pub fn execute_line_String(bytes: u32, cpu: &mut OtherCpu, memoire: &mut [u8]) -> Result<(),String> {
     let opcode = bytes & 0b1111111;
     match opcode {
         // I Type

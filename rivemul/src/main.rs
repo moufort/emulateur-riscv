@@ -19,8 +19,8 @@ fn main() {
 fn init_emul(file_path: &String){
 
 
-    let memoire: [u8; 512 * 1024] = [0b0; 512 * 1024];
-    let cpu = OtherCpu::init();
+    let mut memoire: [u8; 512 * 1024] = [0b0; 512 * 1024];
+    let mut cpu = OtherCpu::init();
     // LIRE UN FICHIER
     let contents = fs::read(file_path).unwrap();
 
@@ -29,7 +29,7 @@ fn init_emul(file_path: &String){
     // Copier les données dans le tableau memoire
     memoire[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
 
-    emu_loop(&cpu, memoire);
+    emu_loop(&mut cpu, &mut memoire);
 }
 
 fn decode_message(bytes: u32, offset: u32){
@@ -48,12 +48,14 @@ fn show_help(){
     println!("{contents}");
 }
 
-fn emu_loop(cpu: &OtherCpu, memoire: &[u8]) {
+fn emu_loop(cpu: &mut OtherCpu, memoire: &mut [u8]) {
     // boucle infinie
     loop {
-        cpu.set_pc(u32::from_le_bytes(memoire[usize::from_le(cpu.get_pc()).try_into().unwrap() .. usize::from_le(cpu.get_pc() + 0b0100).try_into().unwrap()]));
+        let start = cpu.get_pc() as usize;
+        let end = cpu.get_pc().wrapping_add(0b0100) as usize; 
+        cpu.set_pc(u32::from_le_bytes(memoire[start..end].try_into().expect("Slice with incorrect length")));
         // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
         // l'instruction suivante
-        Instruction::execute_line_String(cpu.get_pc(), &cpu, memoire);
+        Instruction::execute_line_String(cpu.get_pc(), cpu, memoire);
     }
 }
