@@ -6,6 +6,7 @@ pub struct Cpu{
 impl Cpu{
 
     pub fn init() -> Cpu{
+        println!("init");
         return Cpu {regs: [0b0; 32], pc: 0b0};
     }
 
@@ -21,7 +22,7 @@ impl Cpu{
 
     pub fn set_regs_unsigned_value_at(&mut self, index: u32, value: u32) -> Result<(), String> {
         match usize::try_from(index){
-            Ok(usize_format_index) => {self.regs[usize_format_index..usize_format_index+4].copy_from_slice(&[value]); Ok(())},// Si erreur dans arrangement des bytes, essayer avec to_be_bytes
+            Ok(usize_format_index) => {self.regs[usize_format_index] = value; Ok(())},// Si erreur dans arrangement des bytes, essayer avec to_be_bytes
             Err(_e) => Err(String::from("error")),
         }
     }

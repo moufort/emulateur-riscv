@@ -32,8 +32,10 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(), Str
     let signed_rs1 = i32::from_be_bytes(((bytes >> 15) & 0b11111).to_be_bytes());
     let signed_rs2 = i32::from_be_bytes(((bytes >> 20) & 0b11111).to_be_bytes());
 
+    
+
     match (func3, func7) {
-        (0b000, 0b0000000) => cpu.set_regs_signed_value_at(rd, signed_rs1 + signed_rs2), // ADD
+        (0b000, 0b0000000) =>cpu.set_regs_signed_value_at(rd, signed_rs1 + signed_rs2), // ADD
         (0b000, 0b0100000) => cpu.set_regs_signed_value_at(rd, signed_rs1 - signed_rs2), // SUB
         (0b001, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 << unsigned_rs2), // SLL
         (0b010, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, u32::from(signed_rs1 < signed_rs2)), // SLT

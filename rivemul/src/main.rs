@@ -1,5 +1,6 @@
 use std::env;
 use std::fs;
+use std::io::{stdin,stdout,Write};
 
 mod Instruction;
 mod Cpu;
@@ -32,6 +33,24 @@ fn init_emul(file_path: &String){
     emu_loop(&mut cpu, &mut memoire);
 }
 
+fn decode_file(memoire: &mut [u8]){
+    let mut offset = 0b0000;
+
+    for byte_pair in memoire.chunks(4) {
+        let short = if byte_pair.len() == 4 {
+            // Si nous avons un chunk complet de 4 octets
+            u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]])
+        } else {
+            // Si nous avons un chunk partiel (moins de 4 octets), on complète avec des zéros devant
+            let  padded = [0u8; 4];
+            u32::from_le_bytes(padded)
+        };
+        if short == 0 {break}
+        decode_message(short, offset);
+        offset = offset + 0b0100;
+    }
+}
+
 fn decode_message(bytes: u32, offset: u32){
     let opcode = bytes & 0b111_1111;
     match Instruction::instruction_line_String(bytes){
@@ -48,14 +67,72 @@ fn show_help(){
     println!("{contents}");
 }
 
+fn execute_next_instruction(cpu: &mut OtherCpu, memoire: &mut [u8]) -> Result<(),String> {
+    let start = cpu.get_pc() as usize;
+    let end = cpu.get_pc().wrapping_add(0b0100) as usize; 
+    if start > memoire.len() || end > memoire.len() {
+        return Err(String::from("end_of_file"));
+    }
+    cpu.set_pc(u32::from_le_bytes(memoire[start..end].try_into().expect("Slice with incorrect length")));
+
+    if cpu.get_pc() == 0 {
+        return Err(String::from("end_of_file"));
+    }
+    // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
+    // l'instruction suivante
+    return Instruction::execute_line_String(cpu.get_pc(), cpu, memoire);
+}
+
 fn emu_loop(cpu: &mut OtherCpu, memoire: &mut [u8]) {
     // boucle infinie
-    loop {
-        let start = cpu.get_pc() as usize;
-        let end = cpu.get_pc().wrapping_add(0b0100) as usize; 
-        cpu.set_pc(u32::from_le_bytes(memoire[start..end].try_into().expect("Slice with incorrect length")));
-        // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
-        // l'instruction suivante
-        Instruction::execute_line_String(cpu.get_pc(), cpu, memoire);
+    // PENSER A METTRE UNE FIN
+    let end = loop {
+        match execute_next_instruction(cpu, memoire){
+            Ok(_response) => "",
+            Err(error) => break error,
+        };
+    };
+
+    if end != "end_of_file" {
+        emu_step_by_step_loop(cpu,memoire);
+    }else{
+        decode_file(memoire);
     }
+}
+
+fn emu_step_by_step_loop(cpu: &mut OtherCpu, memoire: &mut [u8]) {
+    // boucle infinie
+    // PENSER A METTRE UNE FIN
+    let end = loop {
+        cpu.show_cpu();
+        decode_message(cpu.get_pc(),0b0);
+        match input_user_debug_command().as_str(){
+            "step" => match execute_next_instruction(cpu, memoire){
+                Ok(_response) => "",
+                Err(_error) => "",
+            },
+            "reset" =>  break "",
+            "continue" => break "emu_loop",
+            "exit" => break "",
+            _ => "",
+        };
+    };
+
+    if end == "emu_loop" {
+        emu_loop(cpu,memoire);
+    }
+}
+
+fn input_user_debug_command() -> String {
+    let mut s=String::new();
+    print!("Please enter some text: ");
+    let _=stdout().flush();
+    stdin().read_line(&mut s).expect("Did not enter a correct string");
+    if let Some('\n')=s.chars().next_back() {
+        s.pop();
+    }
+    if let Some('\r')=s.chars().next_back() {
+        s.pop();
+    }
+    return s;
 }
