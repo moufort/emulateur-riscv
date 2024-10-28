@@ -6,8 +6,7 @@ pub struct Cpu{
 impl Cpu{
 
     pub fn init() -> Cpu{
-        println!("init");
-        return Cpu {regs: [0b0; 32], pc: 0b0};
+        return Self {regs: [0b0; 32], pc: 0};
     }
 
     pub fn show_cpu(&self){
@@ -68,5 +67,9 @@ impl Cpu{
 
     pub fn set_pc(&mut self, value: u32){
         self.pc = value;
+    }
+
+    pub fn incr_bytes_pc(&mut self){
+        return self.pc = self.pc + 4;
     }
 }

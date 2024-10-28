@@ -73,14 +73,11 @@ fn execute_next_instruction(cpu: &mut OtherCpu, memoire: &mut [u8]) -> Result<()
     if start > memoire.len() || end > memoire.len() {
         return Err(String::from("end_of_file"));
     }
-    cpu.set_pc(u32::from_le_bytes(memoire[start..end].try_into().expect("Slice with incorrect length")));
-
-    if cpu.get_pc() == 0 {
-        return Err(String::from("end_of_file"));
-    }
+    let instruc = u32::from_le_bytes(memoire[start..end].try_into().expect("Slice with incorrect length"));
+    cpu.incr_bytes_pc();
     // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
     // l'instruction suivante
-    return Instruction::execute_line_String(cpu.get_pc(), cpu, memoire);
+    return Instruction::execute_line_String(instruc, cpu, memoire);
 }
 
 fn emu_loop(cpu: &mut OtherCpu, memoire: &mut [u8]) {
@@ -105,11 +102,14 @@ fn emu_step_by_step_loop(cpu: &mut OtherCpu, memoire: &mut [u8]) {
     // PENSER A METTRE UNE FIN
     let end = loop {
         cpu.show_cpu();
-        decode_message(cpu.get_pc(),0b0);
-        match input_user_debug_command().as_str(){
-            "step" => match execute_next_instruction(cpu, memoire){
-                Ok(_response) => "",
-                Err(_error) => "",
+        let instruc = u32::from_le_bytes(memoire[cpu.get_pc() as usize..(cpu.get_pc()+4) as usize].try_into().expect("Slice with incorrect length"));
+        decode_message(instruc,0b0);
+        let test = match input_user_debug_command().as_str(){
+            "step" => {
+                match execute_next_instruction(cpu, memoire){
+                    Ok(_response) => "next instruction good",
+                    Err(error) =>{"next instruction bug"},
+                }
             },
             "reset" =>  break "",
             "continue" => break "emu_loop",
