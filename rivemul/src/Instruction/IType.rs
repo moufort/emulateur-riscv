@@ -6,7 +6,7 @@ pub fn get_line_String(bytes: u32) -> String {
     let func3 = (bytes >> 12) & 0b111;
     let rs1 = (bytes >> 15) & 0b11111;
     let func7 = bytes >> 25;
-    let func12 = bytes >> 20;
+    let func12 = (bytes >> 20) & 0b11111;
 
     match (opcode, func3) {
         (0b0000011, 0b000) => String::from(&format!("lb           x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),
@@ -50,13 +50,13 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(),Stri
     let opcode = bytes & 0b1111111;
     let rd = (bytes >> 7) & 0b11111;
     let func3 = (bytes >> 12) & 0b111;
-    let unsigned_rs1 = (bytes >> 15) & 0b11111;
+    let unsigned_rs1 = cpu.get_regs_value_at((bytes >> 15) & 0b11111);
     let func7 = bytes >> 25;
-    let unsigned_imm = bytes >> 20;
+    let unsigned_imm = (bytes >> 20) & 0b11111;
     let func12 = bytes >> 20;
 
-    let signed_rs1 = i32::from_be_bytes(((bytes >> 15) & 0b11111).to_be_bytes());
-    let signed_imm = i32::from_be_bytes((bytes >> 20).to_be_bytes());
+    let signed_rs1 = i32::from_be_bytes((unsigned_rs1 & 0b11111).to_be_bytes());
+    let signed_imm = i32::from_be_bytes(unsigned_imm.to_be_bytes());
 
     // RECUPERE VALEUR IMMEDIATE
 
@@ -101,7 +101,7 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(),Stri
         (0b1100111, 0b000) => {
             match cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() /* ajouter une taille de jsp quoi (length(inst)) */){
                 Ok(_response) => match u32::try_from(-2){
-                    Ok(u32_value_format) => {cpu.set_pc((unsigned_rs1 + 0b0100) ^ u32_value_format);Ok(())},
+                    Ok(u32_value_format) => {cpu.set_pc((unsigned_rs1 + unsigned_imm) ^ u32_value_format);Ok(())},
                     Err(_e) => Err(String::from("error")),
                 },
                 Err(_e) => Err(String::from("error")),

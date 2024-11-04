@@ -35,7 +35,7 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(), Str
     
 
     match (func3, func7) {
-        (0b000, 0b0000000) =>cpu.set_regs_signed_value_at(rd, signed_rs1 + signed_rs2), // ADD
+        (0b000, 0b0000000) => cpu.set_regs_signed_value_at(rd, signed_rs1 + signed_rs2), // ADD
         (0b000, 0b0100000) => cpu.set_regs_signed_value_at(rd, signed_rs1 - signed_rs2), // SUB
         (0b001, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 << unsigned_rs2), // SLL
         (0b010, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, u32::from(signed_rs1 < signed_rs2)), // SLT

@@ -1,5 +1,6 @@
 _start:
     # --- Arithmetic instructions ---
+    ebreak
     add x1, x2, x3       # x1 = x2 + x3
     sub x4, x5, x6       # x4 = x5 - x6
     sll x7, x8, x9       # Logical left shift
