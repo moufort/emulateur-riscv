@@ -75,4 +75,8 @@ impl Cpu{
     pub fn incr_bytes_pc(&mut self){
         return self.pc = self.pc + 4;
     }
+
+    pub fn decr_bytes_pc(&mut self){
+        return self.pc = self.pc - 4;
+    }
 }
