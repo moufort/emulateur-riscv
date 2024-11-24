@@ -4,6 +4,7 @@ use std::fs;
 mod Emul;
 mod Instruction;
 mod Cpu;
+mod Memory;
 
 fn main() {
     // Récupérer le 1er argument passé en paramètre

@@ -1,16 +1,13 @@
 use std::fs;
-use std::io::{stdin,stdout,stderr,Write};
+use std::io::{stdin,stdout,Write};
 
 use crate::Instruction;
 use crate::Cpu::Cpu;
+use crate::Memory::Memory;
 
 pub struct Emul{
     cpu: Cpu,
-    memoire: [u8; 512 * 1024],
-    // stdin: &char,
-    // stdout: &char,
-    // stderr: &char,
-
+    memoire: Memory,
 }
 
 impl Emul{
@@ -18,10 +15,7 @@ impl Emul{
     pub fn init() -> Emul{
         return Self {
             cpu: Cpu::init(),
-            memoire: [0b0; 512 * 1024],
-            // stdin: &0x40000000,
-            // stdout: &0x40000004,
-            // stderr: &0x40000008,
+            memoire: Memory::init(),
         };
     }
 
@@ -29,10 +23,10 @@ impl Emul{
         // LIRE UN FICHIER
         let contents = fs::read(file_path).unwrap();
     
-        let taille_a_copier = contents.len().min(self.memoire.len());
+        let taille_a_copier = contents.len().min(self.memoire.get_memory().len());
     
         // Copier les données dans le tableau memoire
-        self.memoire[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
+        self.memoire.get_mutable_memory()[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
     }
 
     pub fn decode_message(&self, bytes: u32, offset: u32) -> String{
@@ -45,9 +39,9 @@ impl Emul{
         }
     }
 
-    pub fn decode_memoire(&self){
+    pub fn decode_memoire(&mut self){
         let mut offset = 0;
-        for byte_pair in self.memoire.chunks(4) {
+        for byte_pair in self.memoire.get_memory().chunks(4) {
             let short = if byte_pair.len() == 4 {
                 // Si nous avons un chunk complet de 4 octets
                 u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]])
@@ -61,13 +55,13 @@ impl Emul{
         }
     }
 
-    pub fn get_next_instruction(&self) -> Result<u32,String>{
-        let start = self.cpu.get_pc() as usize;
-        let end = self.cpu.get_pc().wrapping_add(0b0100) as usize; 
-        if start > self.memoire.len() || end > self.memoire.len() {
-            return Err(String::from("end_of_file"));
-        }
-        return Ok(u32::from_le_bytes(self.memoire[start..end].try_into().expect("Slice with incorrect length")));
+    pub fn get_next_instruction(&mut self) -> Result<u32,String>{
+        let slice = match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
+            Err(err) => return Err(err),
+            Ok(response) => response.try_into().unwrap(),
+        };
+
+        return Ok(u32::from_le_bytes(slice));
     }
 
     pub fn execute_next_instruction(&mut self) -> Result<(),String> {
@@ -77,8 +71,8 @@ impl Emul{
         };
         // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
         // l'instruction suivante
-        println!("{}",self.decode_message(instruc,self.cpu.get_pc()));
-        return Instruction::execute_line_String(instruc, &mut self.cpu, &mut self.memoire);
+        // println!("{}",self.decode_message(instruc,self.cpu.get_pc()));
+        return Instruction::execute_line_String(instruc, &mut self.cpu, self.memoire.get_mutable_memory());
     }
     
     pub fn emu_loop(&mut self) {
@@ -107,8 +101,10 @@ impl Emul{
         // PENSER A METTRE UNE FIN
         let end = loop {
             self.cpu.show_cpu();
-            let instruc = u32::from_le_bytes(self.memoire[self.cpu.get_pc() as usize..(self.cpu.get_pc()+4) as usize].try_into().expect("Slice with incorrect length"));
-            println!("{}",self.decode_message(instruc,0b0));
+            match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
+                Ok(response) => println!("{}",self.decode_message(u32::from_le_bytes(response.try_into().unwrap()),0b0)),
+                Err(error) => println!("{}",error),
+            }
             match Emul::input_user_debug_command().as_str(){
                 "step" => {
                     self.cpu.incr_bytes_pc();
@@ -162,35 +158,22 @@ impl Emul{
     }
 
     pub fn start_semi_hosting(&mut self){
-        // registre x10 pour l'action a executer
-        let x10_cpu_register = self.cpu.get_regs_value_at(10);
-        if x10_cpu_register == 0x04 {
-            self.sys_write0();
-        } else if x10_cpu_register == 0x03 {
-            self.sys_writec();
+        let mut x10_cpu_register = self.cpu.get_regs_value_at(10);
+
+        if x10_cpu_register == 0x04 || x10_cpu_register == 0x04{
+
+            x10_cpu_register = x10_cpu_register << 0 | 0x40000 << 8;
+            let mut x11_cpu_register = self.cpu.get_regs_value_at(11);
+            let mut c = self.memoire.read(x11_cpu_register);
+
+            while c != 0{
+                self.memoire.write(x10_cpu_register, c);
+                x11_cpu_register = x11_cpu_register + 1;
+                c = self.memoire.read(x11_cpu_register);
+            }
+
         } else{
             
-        }
-        // registre x11 pour le character a afficher
-    }
-
-    pub fn sys_write0(&self){
-        let mut x11_cpu_register = self.cpu.get_regs_value_at(11);
-        let mut c = self.memoire[x11_cpu_register as usize];
-        while c != 0{
-            stderr().write(&[c]);
-            x11_cpu_register = x11_cpu_register + 1;
-            c = self.memoire[x11_cpu_register as usize];
-        }
-    }
-
-    pub fn sys_writec(&self){
-        let mut x11_cpu_register = self.cpu.get_regs_value_at(11);
-        let mut c = self.memoire[x11_cpu_register as usize];
-        while c != 0{
-            stdout().write(&[c]);
-            x11_cpu_register = x11_cpu_register + 1;
-            c = self.memoire[x11_cpu_register as usize];
         }
     }
 }
