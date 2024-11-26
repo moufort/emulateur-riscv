@@ -29,12 +29,12 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(), Str
     let rs2 = (bytes >> 20) & 0b11111;
 
     match func3 {
-        0b000 => {if rs1 == rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BEQ
-        0b001 => {if rs1 != rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BNE
-        0b100 => {if rs1 < rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BLT
-        0b101 => {if rs1 >= rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BGE
-        0b110 => {if rs1 < rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BLTU
-        0b111 => {if rs1 >= rs2 {cpu.set_pc(cpu.get_pc() + 0b0100)}Ok(())}, // BGEU
+        0b000 => {if rs1 == rs2 {cpu.set_pc(cpu.get_pc() + 4)}Ok(())}, // BEQ
+        0b001 => {if rs1 != rs2 {cpu.set_pc(cpu.get_pc() + 4)}Ok(())}, // BNE
+        0b100 => {if rs1 < rs2 {cpu.set_pc(cpu.get_pc() + 4)}Ok(())}, // BLT
+        0b101 => {if rs1 >= rs2 {cpu.set_pc(cpu.get_pc() + 4)}Ok(())}, // BGE
+        0b110 => {if rs1 < rs2 {cpu.set_pc(cpu.get_pc() + 4)}Ok(())}, // BLTU
+        0b111 => {if rs1 >= rs2 {cpu.set_pc(cpu.get_pc() + 4)}Ok(())}, // BGEU
         _ => Err(String::from("error")),
     }
 }

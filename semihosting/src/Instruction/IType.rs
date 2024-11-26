@@ -61,23 +61,23 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(),Stri
     // RECUPERE VALEUR IMMEDIATE
 
     match (opcode, func3) {
-        (0b0000011, 0b000) => match i8::try_from(cpu.get_regs_value_at(unsigned_rs1) + 0b0100){
+        (0b0000011, 0b000) => match i8::try_from(cpu.get_regs_value_at(unsigned_rs1) + 4){
             Ok(i8_value_format) => cpu.set_regs_signed_8_value_at(rd, i8_value_format),
             Err(_e) => Err(String::from("error")),
         }, // LB
-        (0b0000011, 0b001) => match i16::try_from(cpu.get_regs_value_at(unsigned_rs1) + 0b0100){
+        (0b0000011, 0b001) => match i16::try_from(cpu.get_regs_value_at(unsigned_rs1) + 4){
             Ok(i16_value_format) => cpu.set_regs_signed_16_value_at(rd, i16_value_format),
             Err(_e) => Err(String::from("error")),
         }, // LH
-        (0b0000011, 0b010) => match i32::try_from(cpu.get_regs_value_at(unsigned_rs1) + 0b0100){
+        (0b0000011, 0b010) => match i32::try_from(cpu.get_regs_value_at(unsigned_rs1) + 4){
             Ok(i32_value_format) => cpu.set_regs_signed_value_at(rd, i32_value_format),
             Err(_e) => Err(String::from("error")),
         }, // LW
-        (0b0000011, 0b100) => match u8::try_from(cpu.get_regs_value_at(unsigned_rs1) + 0b0100){
+        (0b0000011, 0b100) => match u8::try_from(cpu.get_regs_value_at(unsigned_rs1) + 4){
             Ok(u8_value_format) => cpu.set_regs_unsigned_8_value_at(rd, u8_value_format),
             Err(_e) => Err(String::from("error")),
         }, // LBU
-        (0b0000011, 0b101) => match u16::try_from(cpu.get_regs_value_at(unsigned_rs1) + 0b0100){
+        (0b0000011, 0b101) => match u16::try_from(cpu.get_regs_value_at(unsigned_rs1) + 4){
             Ok(u16_value_format) => cpu.set_regs_unsigned_16_value_at(rd, u16_value_format),
             Err(_e) => Err(String::from("error")),
         }, // LHU

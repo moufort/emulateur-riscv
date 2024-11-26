@@ -16,6 +16,10 @@ impl Cpu{
     }
 
     pub fn get_regs_value_at(&self, index: u32) -> u32{
+        if index<0 || index>32 {
+            return self.regs[usize::from_le(0)];
+            //  A MODIFIER CAR C'EST PAS BON, J'ÉVITE JUSTE LE PROBLÈME
+        }
         return self.regs[usize::from_le(index.try_into().unwrap())]
     }
 

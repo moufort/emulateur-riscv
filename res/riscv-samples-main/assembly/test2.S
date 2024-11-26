@@ -1,0 +1,17 @@
+        .global _start
+        
+_start: 
+	addi x1, x0, 100
+	addi x2, x0, 200
+	
+	lui  a1, 0x1000
+	addi a0, x0, 0x4
+	
+	slli x0, x0, 0x1f // a nop
+	ebreak
+	srai x0, x0, 7    // another nop
+
+loop:
+	j loop
+	ret
+	

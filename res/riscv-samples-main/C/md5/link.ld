@@ -1,0 +1,1 @@
+../skel/link.ld

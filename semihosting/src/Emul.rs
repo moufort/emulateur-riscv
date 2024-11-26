@@ -69,9 +69,6 @@ impl Emul{
             Err(err) => return Err(err),
             Ok(response) => response,
         };
-        // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
-        // l'instruction suivante
-        // println!("{}",self.decode_message(instruc,self.cpu.get_pc()));
         return Instruction::execute_line_String(instruc, &mut self.cpu, self.memoire.get_mutable_memory());
     }
     
@@ -121,6 +118,7 @@ impl Emul{
         };
     
         if end == "emu_loop" {
+            println!("PC ===== {}", self.cpu.get_pc());
             self.emu_loop();
         }
     }
