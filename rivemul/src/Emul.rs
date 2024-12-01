@@ -23,25 +23,25 @@ impl Emul{
         // LIRE UN FICHIER
         let contents = fs::read(file_path).unwrap();
     
-        let taille_a_copier = contents.len().min(self.memoire.len());
+        let taille_a_copier = contents.len().min(self.memoire.get_memory().len());
     
         // Copier les données dans le tableau memoire
-        self.memoire[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
+        self.memoire.get_mutable_memory()[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
     }
 
-    pub fn decode_message(&self, bytes: u32, offset: u32){
+    pub fn decode_message(&self, bytes: u32, offset: u32) -> String{
         let opcode = bytes & 0b111_1111;
         match Instruction::instruction_line_String(bytes){
-            Err(_err) => println!("instruction set error: invalid opcode: error value: 0x{:x} for {:08x} at offset {:08x}",opcode, bytes, offset),
+            Err(_err) => return String::from(&format!("instruction set error: invalid opcode: error value: 0x{:x} for {:08x} at offset {:08x}",opcode, bytes, offset)),
             Ok(response) => {
-                println!("{:08x}: {response}", offset);
+                return String::from(&format!("{:08x}: {response}", offset));
             }
         }
     }
 
     pub fn decode_memoire(&self){
         let mut offset = 0;
-        for byte_pair in self.memoire.chunks(4) {
+        for byte_pair in self.memoire.get_memory().chunks(4) {
             let short = if byte_pair.len() == 4 {
                 // Si nous avons un chunk complet de 4 octets
                 u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]])
@@ -55,17 +55,21 @@ impl Emul{
         }
     }
 
+    pub fn get_next_instruction(&mut self) -> Result<u32,String>{
+        let slice = match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
+            Err(err) => return Err(err),
+            Ok(response) => response.try_into().unwrap(),
+        };
+
+        return Ok(u32::from_le_bytes(slice));
+    }
+
     pub fn execute_next_instruction(&mut self) -> Result<(),String> {
-        let start = self.cpu.get_pc() as usize;
-        let end = self.cpu.get_pc().wrapping_add(0b0100) as usize; 
-        if start > self.memoire.len() || end > self.memoire.len() {
-            return Err(String::from("end_of_file"));
-        }
-        let instruc = u32::from_le_bytes(self.memoire[start..end].try_into().expect("Slice with incorrect length"));
-        // en fonction de l'instruction, execute mets à jour state->pc pour pointer vers
-        // l'instruction suivante
-        self.decode_message(instruc,self.cpu.get_pc());
-        return Instruction::execute_line_String(instruc, &mut self.cpu, &mut self.memoire);
+        let instruc = match self.get_next_instruction() {
+            Err(err) => return Err(err),
+            Ok(response) => response,
+        };
+        return Instruction::execute_line_String(instruc, &mut self.cpu, self.memoire.get_mutable_memory());
     }
     
     pub fn emu_loop(&mut self) {
@@ -91,8 +95,10 @@ impl Emul{
         // PENSER A METTRE UNE FIN
         let end = loop {
             self.cpu.show_cpu();
-            let instruc = u32::from_le_bytes(self.memoire[self.cpu.get_pc() as usize..(self.cpu.get_pc()+4) as usize].try_into().expect("Slice with incorrect length"));
-            self.decode_message(instruc,0b0);
+            match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
+                Ok(response) => println!("{}",self.decode_message(u32::from_le_bytes(response.try_into().unwrap()),0b0)),
+                Err(error) => println!("{}",error),
+            }
             match Emul::input_user_debug_command().as_str(){
                 "step" => {
                     self.cpu.incr_bytes_pc();

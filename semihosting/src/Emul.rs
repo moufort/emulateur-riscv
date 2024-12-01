@@ -118,7 +118,6 @@ impl Emul{
         };
     
         if end == "emu_loop" {
-            println!("PC ===== {}", self.cpu.get_pc());
             self.emu_loop();
         }
     }
