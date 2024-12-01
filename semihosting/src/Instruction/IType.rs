@@ -82,7 +82,7 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(),Stri
             Err(_e) => Err(String::from("error")),
         }, // LHU
         (0b0001111, 0b000) => Ok(()), // FENCE
-        (0b0010011, 0b000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1.wrapping_add_signed(signed_imm)), // ADDI
+        //(0b0010011, 0b000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1.wrapping_add_signed(signed_imm)), // ADDI
         (0b0010011, 0b010) => cpu.set_regs_unsigned_value_at(rd, u32::from(signed_rs1 < signed_imm)), // SLTI
         (0b0010011, 0b011) => cpu.set_regs_unsigned_value_at(rd, u32::from(unsigned_rs1 < unsigned_imm)), // SLTIU
         (0b0010011, 0b100) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 ^ unsigned_imm), // XORI
