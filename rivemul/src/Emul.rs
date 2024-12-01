@@ -3,10 +3,11 @@ use std::io::{stdin,stdout,Write};
 
 use crate::Instruction;
 use crate::Cpu::Cpu;
+use crate::Memory::Memory;
 
 pub struct Emul{
     cpu: Cpu,
-    memoire: [u8; 512 * 1024],
+    memoire: Memory,
 }
 
 impl Emul{
@@ -14,7 +15,7 @@ impl Emul{
     pub fn init() -> Emul{
         return Self {
             cpu: Cpu::init(),
-            memoire: [0b0; 512 * 1024],
+            memoire: Memory::init(),
         };
     }
 
@@ -78,6 +79,7 @@ impl Emul{
         };
     
         if end != "end_of_file" {
+            println!("{}", end);
             self.emu_step_by_step_loop();
         }else{
             self.decode_memoire();
