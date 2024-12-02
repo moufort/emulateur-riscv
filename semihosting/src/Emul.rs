@@ -81,14 +81,18 @@ impl Emul{
                 Err(error) => break error,
             };
         };
-
+        println!("END");
+        println!("{}", self.cpu.get_pc());
+        println!("{}", self.memoire.get_memory().len());
         if end != "end_of_file" {
+            println!("{end}");
             if end == "ebreak" && self.IsSemihosting(){
                 self.start_semi_hosting();
             }else{
                 self.emu_step_by_step_loop();
             }
         }else{
+            println!("DECODE MEMOIRE");
             self.decode_memoire();
         }
     }
@@ -155,12 +159,18 @@ impl Emul{
     }
 
     pub fn start_semi_hosting(&mut self){
-        let mut x10_cpu_register = self.cpu.get_regs_value_at(10);
+        let mut x10_cpu_register = match self.cpu.get_regs_value_at(10){
+            Ok(response) => response,
+            Err(_err) => 0,
+        };
 
         if x10_cpu_register == 0x04 || x10_cpu_register == 0x04{
 
             x10_cpu_register = x10_cpu_register << 0 | 0x40000 << 8;
-            let mut x11_cpu_register = self.cpu.get_regs_value_at(11);
+            let mut x11_cpu_register = match self.cpu.get_regs_value_at(11){
+                Ok(response) => response,
+                Err(_err) => 0,
+            };
             let mut c = self.memoire.read(x11_cpu_register);
 
             while c != 0{
