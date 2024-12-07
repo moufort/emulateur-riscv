@@ -41,7 +41,11 @@ impl Emul{
 
     pub fn decode_memoire(&mut self){
         let mut offset = 0;
-        for byte_pair in self.memoire.get_memory().chunks(4) {
+        // let slice = match self.memoire.get_slice_of_memory(0,self.cpu.get_pc()) {
+        //     Err(_err) => print!(),
+        //     Ok(response) => response.try_into().unwrap(),
+        // };
+        for byte_pair in self.memoire.get_memory()[0 as usize..self.cpu.get_pc() as usize].chunks(4) {
             let short = if byte_pair.len() == 4 {
                 // Si nous avons un chunk complet de 4 octets
                 u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]])
@@ -76,14 +80,12 @@ impl Emul{
         // boucle infinie
         // PENSER A METTRE UNE FIN
         let end = loop {
+            // println!("offset to the start of loop = 0x{:x}", self.cpu.get_pc());
             match self.execute_next_instruction(){
                 Ok(_response) => {self.cpu.incr_bytes_pc(); ""},
                 Err(error) => break error,
             };
         };
-        println!("END");
-        println!("{}", self.cpu.get_pc());
-        println!("{}", self.memoire.get_memory().len());
         if end != "end_of_file" {
             println!("{end}");
             if end == "ebreak" && self.IsSemihosting(){
@@ -92,8 +94,7 @@ impl Emul{
                 self.emu_step_by_step_loop();
             }
         }else{
-            println!("DECODE MEMOIRE");
-            self.decode_memoire();
+            // self.decode_memoire();
         }
     }
     
@@ -103,7 +104,7 @@ impl Emul{
         let end = loop {
             self.cpu.show_cpu();
             match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
-                Ok(response) => println!("{}",self.decode_message(u32::from_le_bytes(response.try_into().unwrap()),0b0)),
+                Ok(response) => println!("{}",self.decode_message(u32::from_le_bytes(response.try_into().unwrap()),self.cpu.get_pc())),
                 Err(error) => println!("{}",error),
             }
             match Emul::input_user_debug_command().as_str(){
@@ -164,13 +165,31 @@ impl Emul{
             Err(_err) => 0,
         };
 
-        if x10_cpu_register == 0x04 || x10_cpu_register == 0x04{
+        let mut x11_cpu_register = match self.cpu.get_regs_value_at(11){
+            Ok(response) => response,
+            Err(_err) => 0,
+        };
+
+        // match x10_cpu_register{
+        //     0x101 => println!("All test pass"),
+        //     0x102 => println!("Test {x11_cpu_register} didnt pass"),
+        // };
+
+        println!("regs x10 for semihosting is : {x10_cpu_register} ");
+
+        if x10_cpu_register == 0x01 {
+            println!("All test pass");
+        } else if x10_cpu_register == 0x02 {
+            println!("Test {x11_cpu_register} didnt pass");
+        }
+
+        if x10_cpu_register == 0x03 || x10_cpu_register == 0x04{
 
             x10_cpu_register = x10_cpu_register << 0 | 0x40000 << 8;
-            let mut x11_cpu_register = match self.cpu.get_regs_value_at(11){
-                Ok(response) => response,
-                Err(_err) => 0,
-            };
+            // let mut x11_cpu_register = match self.cpu.get_regs_value_at(11){
+            //     Ok(response) => response,
+            //     Err(_err) => 0,
+            // };
             let mut c = self.memoire.read(x11_cpu_register);
 
             while c != 0{

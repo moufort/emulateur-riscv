@@ -29,6 +29,42 @@ impl Cpu{
         } else if index != 0 {self.regs[index as usize] = value} // Si erreur dans arrangement des bytes, essayer avec to_be_bytes
         return Ok(());
     }
+    
+    // pub fn set_regs_unsigned_16_value_at(&mut self, index: u32, value: u16) -> Result<(), String> {
+    //     match u32::try_from(value){
+    //         Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+    //         Err(_e) => Err(String::from("error to transform u32 to u16")),
+    //     }
+    // }
+    
+    // pub fn set_regs_unsigned_8_value_at(&mut self, index: u32, value: u8) -> Result<(), String> {
+    //     match u32::try_from(value){
+    //         Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+    //         Err(_e) => Err(String::from("error to transform u32 to u8")),
+    //     }
+    // }
+    
+    pub fn set_regs_signed_value_at(&mut self, index: u32, value: i32) -> Result<(), String> {
+        match u32::try_from(value){
+            Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+            Err(e) => Err(String::from(&format!("{e}"))),
+        }
+        // self.set_regs_unsigned_value_at(index,value as u32)
+    }
+
+    // pub fn set_regs_signed_16_value_at(&mut self, index: u32, value: i16) -> Result<(), String> {
+    //     match u32::try_from(value){
+    //         Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+    //         Err(_e) => Err(String::from("error to transform u32 to i16")),
+    //     }
+    // }
+
+    // pub fn set_regs_signed_8_value_at(&mut self, index: u32, value: i8) -> Result<(), String> {
+    //     match u32::try_from(value){
+    //         Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
+    //         Err(_e) => Err(String::from("error to transform u32 to i8")),
+    //     }
+    // }
 
     pub fn get_pc(&self) -> u32{
         return self.pc;

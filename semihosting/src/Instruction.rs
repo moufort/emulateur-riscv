@@ -20,6 +20,12 @@ pub fn get_line_String(bytes: u32) -> Result<String,String> {
         0b0010111 | 0b0110111 => Ok(UType::get_line_String(bytes)),
         // Uj Type
         0b1101111 => Ok(UjType::get_line_String(bytes)),
+
+        0b0000000 => {match bytes == 0 {
+            True => return Err(String::from("end_of_file")),
+            False => return Err(String::from("invalid opcode")),
+        }},
+
         _ => Err(String::from("invalid opcode")),
     }
 }
@@ -53,8 +59,8 @@ pub fn execute_line_String(bytes: u32, cpu: &mut OtherCpu, memoire: &mut [u8]) -
         0b1101111 => UjType::execute(bytes, cpu, memoire),
 
         0b0000000 => {match bytes == 0 {
-            True => return Ok(()),
-            False => return Err(String::from("end_of_file")),
+            True => return Err(String::from("end_of_file")),
+            False => return Err(String::from("invalid opcode")),
         }},
        _ => Err(String::from("invalid opcode")),
     }

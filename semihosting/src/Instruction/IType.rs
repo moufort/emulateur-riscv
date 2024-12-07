@@ -55,11 +55,13 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(),Stri
         Err(err) => return Err(err),
     };
     let func7 = bytes >> 25;
-    let unsigned_imm = (bytes >> 20) & 0b11111;
+    let unsigned_imm = (bytes >> 20);
     let func12 = bytes >> 20;
 
-    let signed_rs1 = i32::from_be_bytes((unsigned_rs1 & 0b11111).to_be_bytes());
-    let signed_imm = i32::from_be_bytes(unsigned_imm.to_be_bytes());
+    let signed_rs1 = unsigned_rs1 as i32;
+    let signed_imm = unsigned_imm as i32;
+
+    println!("{} + {} at offset 0x{:x}", signed_rs1, signed_imm, cpu.get_pc());
 
     // RECUPERE VALEUR IMMEDIATE
 
@@ -73,7 +75,7 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(),Stri
 
 
         (0b0001111, 0b000) => Ok(()), // FENCE
-        (0b0010011, 0b000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1.wrapping_add_signed(signed_imm)), // ADDI
+        (0b0010011, 0b000) => cpu.set_regs_unsigned_value_at(rd, (signed_rs1.wrapping_add(signed_imm) as u32)), // ADDI
         (0b0010011, 0b010) => cpu.set_regs_unsigned_value_at(rd, u32::from(signed_rs1 < signed_imm)), // SLTI
         (0b0010011, 0b011) => cpu.set_regs_unsigned_value_at(rd, u32::from(unsigned_rs1 < unsigned_imm)), // SLTIU
         (0b0010011, 0b100) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 ^ unsigned_imm), // XORI
@@ -89,11 +91,11 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(),Stri
             }
         },
 
-        (0b1100111, 0b000) => {
-            match cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() /* ajouter une taille de jsp quoi (length(inst)) */){
+        (0b1100111, 0b000) => {println!("{unsigned_rs1}");
+            match cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() +4 ){
                 Ok(_response) => match cpu.get_regs_value_at(unsigned_rs1){
                     Ok(value) => {(value as i32 + signed_imm) as u32 & !1;Ok(())},
-                    Err(_e) => Err(String::from("error convert negativ to unsigned")),
+                    Err(err) => Err(err),
                 },
                 Err(_e) => Err(String::from("error opcode or func3")),
             }
