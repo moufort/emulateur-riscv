@@ -37,20 +37,8 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(), Str
     };
     let func7 = bytes >> 25;
 
-    println!("unsigned value 1 is = {}", unsigned_rs1);
-    println!("unsigned value 2 is = {}", unsigned_rs2);
-
     let signed_rs1 = unsigned_rs1 as i32;
     let signed_rs2 = unsigned_rs2 as i32;
-
-    println!("signed value 1 is = {}", signed_rs1);
-    println!("signed value 2 is = {}", signed_rs2);
-
-    println!("signed value 1 - 2 is = {}", signed_rs1.wrapping_sub(signed_rs2));
-
-    println!("signed value 1 - 2 to u32  = {}",( signed_rs1.wrapping_sub(signed_rs2)) as u32);
-
-    
 
     match (func3, func7) {
         (0b000, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, (signed_rs1.wrapping_add(signed_rs2)) as u32), // ADD

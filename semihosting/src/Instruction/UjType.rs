@@ -10,8 +10,9 @@ pub fn get_line_String(bytes: u32) -> String {
     let imm_20 = (bytes >> 31) & 0b1;
 
     let imm = imm_1_10 << 1 | imm_11 << 11 | imm_12_19 << 12 | imm_20 << 20;
+    let imm_i32 = ((imm as i32) << 12) >> 12;
     match opcode {
-        0b1101111 => String::from(&format!("jal          x{}, {}    // 0x{:x}", rd, imm, imm)),
+        0b1101111 => String::from(&format!("jal          x{}, {}    // 0x{:x}", rd, imm_i32, imm_i32)),
         _ => String::from("error"),
     }
 }
@@ -26,10 +27,11 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(), Str
     let imm_20 = (bytes >> 31) & 0b1;
 
     let imm = imm_1_10 << 1 | imm_11 << 11 | imm_12_19 << 12 | imm_20 << 20;
+    let imm_i32 = ((imm as i32) << 12) >> 12;
     
     match opcode {
         0b1101111 => {cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() /* ajouter une taille de jsp quoi (length(inst)) */);
-        cpu.set_pc(cpu.get_pc()+ imm);Ok(())}, // JAL
+        cpu.set_pc(cpu.get_pc().wrapping_add_signed(imm_i32));Ok(())}, // JAL
         _ => Err(String::from("error")),
     }
 }
