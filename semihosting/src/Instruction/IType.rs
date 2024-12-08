@@ -1,4 +1,5 @@
 use crate::Cpu::Cpu;
+use crate::Memory::Memory;
 
 pub fn get_line_String(bytes: u32) -> String {
     let opcode = bytes & 0b1111111;
@@ -26,9 +27,10 @@ pub fn get_line_String(bytes: u32) -> String {
         (0b0010011, 0b001) => String::from(&format!("slli         x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),
 
         (0b0010011, 0b101) => {
+            let imm_20_25 = bytes >> 20 & 0b11111;
             match func7{
-                0b0000000 => String::from(&format!("srli         x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),
-                0b0100000 => String::from(&format!("srai         x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),
+                0b0000000 => String::from(&format!("srli         x{}, x{}, {}    // 0x{:x}", rd, rs1, imm_20_25, imm_20_25)),
+                0b0100000 => String::from(&format!("srai         x{}, x{}, {}    // 0x{:x}", rd, rs1, imm_20_25, imm_20_25)),
                 _ => String::from("error"),
             }
         },
@@ -46,7 +48,7 @@ pub fn get_line_String(bytes: u32) -> String {
     }
 }
 
-pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(),String>{
+pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &mut Memory) -> Result<(),String>{
     let opcode = bytes & 0b1111111;
     let rd = (bytes >> 7) & 0b11111;
     let func3 = (bytes >> 12) & 0b111;
@@ -55,51 +57,75 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, _memoire: &mut [u8]) -> Result<(),Stri
         Err(err) => return Err(err),
     };
     let func7 = bytes >> 25;
-    let unsigned_imm = (bytes >> 20);
+    let signed_imm = (((bytes >> 20) as i32) << 20) >> 20;
     let func12 = bytes >> 20;
 
     let signed_rs1 = unsigned_rs1 as i32;
-    let signed_imm = unsigned_imm as i32;
-
-    println!("{} + {} at offset 0x{:x}", signed_rs1, signed_imm, cpu.get_pc());
-
-    // RECUPERE VALEUR IMMEDIATE
+    let unsigned_imm = signed_imm as u32;
 
     match (opcode, func3) {
 
-        (0b0000011, 0b000) => cpu.set_regs_unsigned_value_at(rd, ((unsigned_rs1 + 0b0100) as i8) as u32), // LB
-        (0b0000011, 0b001) => cpu.set_regs_unsigned_value_at(rd, ((unsigned_rs1 + 0b0100) as i16)as u32), // LH
-        (0b0000011, 0b010) => cpu.set_regs_unsigned_value_at(rd, ((unsigned_rs1 + 0b0100) as i32)as u32), // LW
-        (0b0000011, 0b100) => cpu.set_regs_unsigned_value_at(rd, ((unsigned_rs1 + 0b0100) as u8)as u32), // LBU
-        (0b0000011, 0b101) => cpu.set_regs_unsigned_value_at(rd, ((unsigned_rs1 + 0b0100) as u16)as u32), // LHU
+        (0b0000011, 0b000) =>{
+            let address = (signed_rs1 + signed_imm) as u32;
+            cpu.set_regs_unsigned_value_at(rd, (memoire.read(address) as i8) as u32)
+        },// LB TEST PASS
 
+        (0b0000011, 0b001) =>{
+            let address = (signed_rs1 + signed_imm) as u32;
+            let memory_value = match memoire.get_slice_of_memory(address,address+2){
+                Ok(response) => i16::from_le_bytes([response[0], response[1]]),
+                Err(err) => return Err(err),
+            };
+            cpu.set_regs_unsigned_value_at(rd, memory_value as u32)
+        },// LH TEST PASS
+
+        (0b0000011, 0b010) =>{
+            let address = (signed_rs1 + signed_imm) as u32;
+            let memory_value = match memoire.get_slice_of_memory(address,address+4){
+                Ok(response) => i32::from_le_bytes([response[0], response[1], response[2], response[3]]),
+                Err(err) => return Err(err),
+            };
+            cpu.set_regs_unsigned_value_at(rd, memory_value as u32)
+        },// LW TEST PASS
+
+        (0b0000011, 0b100) =>{
+            let address = (signed_rs1 + signed_imm) as u32;
+            cpu.set_regs_unsigned_value_at(rd, memoire.read(address) as u32)
+        },// LBU TEST PASS
+
+        (0b0000011, 0b101) =>{
+            let address = (signed_rs1 + signed_imm) as u32;
+            let memory_value = match memoire.get_slice_of_memory(address,address+2){
+                Ok(response) => u16::from_le_bytes([response[0], response[1]]),
+                Err(err) => return Err(err),
+            };
+            cpu.set_regs_unsigned_value_at(rd, memory_value as u32)
+        },// LHU TEST PASS
 
         (0b0001111, 0b000) => Ok(()), // FENCE
-        (0b0010011, 0b000) => cpu.set_regs_unsigned_value_at(rd, (signed_rs1.wrapping_add(signed_imm) as u32)), // ADDI
-        (0b0010011, 0b010) => cpu.set_regs_unsigned_value_at(rd, u32::from(signed_rs1 < signed_imm)), // SLTI
-        (0b0010011, 0b011) => cpu.set_regs_unsigned_value_at(rd, u32::from(unsigned_rs1 < unsigned_imm)), // SLTIU
-        (0b0010011, 0b100) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 ^ unsigned_imm), // XORI
-        (0b0010011, 0b110) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 | unsigned_imm), // ORI
-        (0b0010011, 0b111) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 & unsigned_imm), // ANDI
-        (0b0010011, 0b001) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 << unsigned_imm), // SLLI
+        (0b0010011, 0b000) => cpu.set_regs_unsigned_value_at(rd, signed_rs1.wrapping_add(signed_imm) as u32), // ADDI TEST PASS
+        (0b0010011, 0b010) => cpu.set_regs_unsigned_value_at(rd, u32::from(signed_rs1 < signed_imm)), // SLTI TEST PASS
+        (0b0010011, 0b011) => cpu.set_regs_unsigned_value_at(rd, u32::from(unsigned_rs1 < unsigned_imm)), // SLTIU TEST PASS
+        (0b0010011, 0b100) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 ^ unsigned_imm), // XORI TEST PASS
+        (0b0010011, 0b110) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 | unsigned_imm), // ORI TEST PASS
+        (0b0010011, 0b111) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 & unsigned_imm), // ANDI TEST PASS
+        (0b0010011, 0b001) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 << unsigned_imm), // SLLI TEST PASS
 
         (0b0010011, 0b101) => {
+            let imm_20_25 = bytes >> 20 & 0b11111;
             match func7{
-                0b0000000 => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 >> unsigned_imm), // SLRI
-                0b0100000 => cpu.set_regs_unsigned_value_at(rd, (signed_rs1 >> unsigned_imm) as u32), // SRAI
+                0b0000000 => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 >> imm_20_25), // SRLI TEST PASS
+                0b0100000 => cpu.set_regs_unsigned_value_at(rd, (signed_rs1 >> imm_20_25) as u32), // SRAI TEST PASS
                 _ => Err(String::from("error")),
             }
         },
 
         (0b1100111, 0b000) => {println!("{unsigned_rs1}");
             match cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() +4 ){
-                Ok(_response) => match cpu.get_regs_value_at(unsigned_rs1){
-                    Ok(value) => {(value as i32 + signed_imm) as u32 & !1;Ok(())},
-                    Err(err) => Err(err),
-                },
-                Err(_e) => Err(String::from("error opcode or func3")),
+                Ok(_value) => {cpu.set_pc((((unsigned_rs1 as i32 )+ signed_imm) as u32 & !1) -4);Ok(())},
+                Err(err) => Err(err),
             }
-        }, // JALR
+        }, // JALR TEST PASS
 
         (0b1110011, 0b000) =>  {
             match func12{

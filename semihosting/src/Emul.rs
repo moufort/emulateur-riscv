@@ -73,7 +73,8 @@ impl Emul{
             Err(err) => return Err(err),
             Ok(response) => response,
         };
-        return Instruction::execute_line_String(instruc, &mut self.cpu, self.memoire.get_mutable_memory());
+        // println!("{}", self.decode_message(instruc, self.cpu.get_pc()));
+        return Instruction::execute_line_String(instruc, &mut self.cpu, &mut self.memoire);
     }
     
     pub fn emu_loop(&mut self) {
@@ -94,7 +95,7 @@ impl Emul{
                 self.emu_step_by_step_loop();
             }
         }else{
-            // self.decode_memoire();
+            self.decode_memoire();
         }
     }
     
@@ -142,12 +143,14 @@ impl Emul{
     }
 
     pub fn IsSemihosting(&mut self) -> bool{
+        println!("IS SEMI HOSTING");
         self.cpu.decr_bytes_pc();
         let mut instruc = match self.get_next_instruction() {
             Err(_err) => return false,
             Ok(response) => response,
         };
         let part1 = self.decode_message(instruc, 0) == "00000000: slli         x0, x0, 31    // 0x1f";
+        println!("{}",self.decode_message(instruc, 0));
         self.cpu.incr_bytes_pc();
         self.cpu.incr_bytes_pc();
         instruc = match self.get_next_instruction() {
@@ -156,6 +159,7 @@ impl Emul{
         };
         self.cpu.decr_bytes_pc();
         let part2 = self.decode_message(instruc, 0) == "00000000: srai         x0, x0, 7    // 0x7";
+        println!("{}",self.decode_message(instruc, 0));
         return part1 && part2
     }
 
@@ -175,11 +179,9 @@ impl Emul{
         //     0x102 => println!("Test {x11_cpu_register} didnt pass"),
         // };
 
-        println!("regs x10 for semihosting is : {x10_cpu_register} ");
-
-        if x10_cpu_register == 0x01 {
+        if x10_cpu_register == 0x101 {
             println!("All test pass");
-        } else if x10_cpu_register == 0x02 {
+        } else if x10_cpu_register == 0x102 {
             println!("Test {x11_cpu_register} didnt pass");
         }
 
