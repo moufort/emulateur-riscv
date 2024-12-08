@@ -4,7 +4,7 @@ pub fn get_line_String(bytes: u32) -> String {
     let func3 = (bytes >> 12) & 0b111;
     let rs1 = (bytes >> 15) & 0b11111;
     let func7 = bytes >> 25;
-    let func12 = bytes >> 20;
+    let func12 = (((bytes >> 20) as i32) << 20) >> 20;
 
     match (opcode, func3) {
         (0b0000011, 0b000) => String::from(&format!("lb           x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),

@@ -5,10 +5,10 @@ pub fn get_line_String(bytes: u32) -> String {
     let rs1 = (bytes >> 15) & 0b11111;
     let rs2 = (bytes >> 20) & 0b11111;
 
-    let imm_1_4 = (bytes >> 8) & 0xf;
-    let imm_5_10 = (bytes >> 25) & 0x3f;
-    let imm_11 = (bytes >> 7) & 0x1;
-    let imm_12 = (bytes >> 31) & 0x1;
+    let imm_1_4 = (bytes >> 8) & 0b1111;
+    let imm_5_10 = (bytes >> 25) & 0b11111;
+    let imm_11 = (bytes >> 7) & 0b1;
+    let imm_12 = (bytes >> 31) & 0b1;
 
     let imm = imm_1_4 << 1 | imm_5_10 << 5 | imm_11 << 11 | imm_12 << 12;
 
