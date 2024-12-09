@@ -45,15 +45,6 @@ pub fn get_line_String(bytes: u32) -> String {
         let unsigned_imm = imm_1_4 << 1 | imm_5_10 << 5 | imm_11 << 10 | imm_12 << 11;
         let imm = (((unsigned_imm) as i32) << 20) >> 20;
 
-        println!("rs1 {}, rs2 {} at offset {:x}", rs1,rs2, cpu.get_pc());
-        // println!("IMM TEST  == {:x} at offset {:x}",imm,cpu.get_pc());
-        // println!("BYTES  0x{:x}",bytes);
-        // println!("BYTES  0b{:0b}",bytes);
-        // println!("imm  0x{:x}",unsigned_imm);
-        // println!("imm  0b{:0b}",unsigned_imm);
-        // println!("cpu  0b{:0b}",cpu.get_pc().wrapping_add_signed(imm));
-        // println!("cpux  0x{:0x}",cpu.get_pc() + unsigned_imm);
-
         match func3 {
             0b000 => {if rs1 == rs2 {cpu.set_pc(cpu.get_pc().wrapping_add_signed(imm) -4 )}Ok(())}, // BEQ TEST PASS
             0b001 => {if rs1 != rs2 {cpu.set_pc(cpu.get_pc().wrapping_add_signed(imm) -4 )}Ok(())}, // BNE TEST PASS
