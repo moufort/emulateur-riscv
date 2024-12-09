@@ -37,9 +37,6 @@ pub fn execute(bytes: u32, cpu: &mut Cpu) -> Result<(), String> {
     };
     let func7 = bytes >> 25;
 
-    // println!("rs1 {}, rs2 {}", (bytes >> 15) & 0b11111,(bytes >> 20) & 0b11111);
-    // println!("rs1 value {}, rs2 value  {}", unsigned_rs1,unsigned_rs2);
-
     let signed_rs1 = unsigned_rs1 as i32;
     let signed_rs2 = unsigned_rs2 as i32;
 
@@ -50,8 +47,8 @@ pub fn execute(bytes: u32, cpu: &mut Cpu) -> Result<(), String> {
         (0b010, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, (signed_rs1 < signed_rs2) as u32), // SLT TEST PASS
         (0b011, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, (unsigned_rs1 < unsigned_rs2) as u32), // SLTU TEST PASS
         (0b100, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, (signed_rs1 ^ signed_rs2) as u32), // XOR TEST PASS
-        (0b101, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 >> unsigned_rs2), // SRL
-        (0b101, 0b0100000) => cpu.set_regs_unsigned_value_at(rd, (signed_rs1 >> unsigned_rs2) as u32), // SRA 
+        (0b101, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 >> (unsigned_rs2 & 0b11111)), // SRL TEST PASS
+        (0b101, 0b0100000) => cpu.set_regs_unsigned_value_at(rd, (signed_rs1 >> (unsigned_rs2 & 0b11111)) as u32), // SRA TEST PASS
         (0b110, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 | unsigned_rs2), // OR TEST PASS
         (0b111, 0b0000000) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 & unsigned_rs2), // AND TEST PASS
         _ => Err(String::from("unknwo func3 ou func7")),

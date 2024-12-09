@@ -31,27 +31,28 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &mut Memory) -> Result<(), St
     };
 
     let imm_0_4 = (bytes >> 7) & 0b11111;
-    let imm_11 = bytes >> 25;
+    let imm_5_11 = bytes >> 25;
     
-    let imm =  imm_0_4 << 0 | imm_11 << 11;
-    rs1 = rs1 + imm;
+    let imm =  (((imm_0_4 << 0 | imm_5_11 << 5) as i32 ) << 20) >> 20;
+    rs1 = ((rs1 as i32)  + imm) as u32;
+
     match func3 {
         0b000 => {
             memoire.write(rs1,(rs2 & 0xff) as u8);
             Ok(())
-        }, // SB
+        }, // SB TEST PASS
         0b001 => {
             memoire.write(rs1,(rs2 & 0xff)as u8);
-            memoire.write(rs1 + 1,(rs2 & 0xff00)as u8);
+            memoire.write(rs1 + 1,((rs2 >> 8) & 0xff)as u8);
             Ok(())
-        }, // SH
+        }, // SH TEST PASS
         0b010 => {
             memoire.write(rs1,(rs2 & 0xff)as u8);
-            memoire.write(rs1 + 1,(rs2 & 0xff00)as u8);
-            memoire.write(rs1 + 2,(rs2 & 0xff0000)as u8);
-            memoire.write(rs1 + 3,(rs2 & 0xff000000)as u8);
+            memoire.write(rs1 + 1,((rs2 >> 8) & 0xff)as u8);
+            memoire.write(rs1 + 2,((rs2 >> 16) & 0xff)as u8);
+            memoire.write(rs1 + 3,((rs2 >> 24) & 0xff)as u8);
             Ok(())
-        }, // SW
+        }, // SW TEST PASS
         _ => Err(String::from("error")),
     }
 }
