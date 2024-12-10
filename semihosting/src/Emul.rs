@@ -12,7 +12,7 @@ pub struct Emul{
 
 impl Emul{
 
-    pub fn init() -> Emul{
+    pub fn init(reset_address: u32, memory_size: u32) -> Emul{
         return Self {
             cpu: Cpu::init(),
             memoire: Memory::init(),
