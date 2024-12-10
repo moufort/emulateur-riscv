@@ -2,6 +2,7 @@ use std::env;
 use std::fs;
 use std::process::exit;
 use std::str::FromStr;
+use std::path::Path;
 
 mod Emul;
 mod Instruction;
@@ -37,14 +38,28 @@ fn main() {
         };
     }
 
-    // let file_path = &args[args.len() - 1];
-    // let mut emul = Emul::Emul::init(reset_address,memory_size);
-    // emul.load_file(file_path);
-    // emul.emu_loop();
+    let file_path = &args[args.len() - 1];
+    if (Path::new(file_path).exists()) {
+        emul.load_file(file_path);
+    }else{
+        eprintln!("Le fichier {} n'existe pas", file_path);
+        exit(1);
+    }
+    let mut emul = Emul::Emul::init(reset_address,memory_size);
+
+    if let Some(index) = args.iter().position(|x| *x == String::from("-i")) {
+        emul.emu_step_by_step_loop();
+    }else{
+        emul.emu_loop();
+    }
+
+    if let Some(index) = args.iter().position(|x| *x == String::from("-t")) {
+        emul.emu_step_by_step_loop();
+    }
+   
 }
 
 // A AJOUTER :
-// -  -i start debug
 // -  -t generate trace file
 
 
