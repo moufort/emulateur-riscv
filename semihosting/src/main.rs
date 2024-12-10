@@ -18,6 +18,7 @@ fn main() {
     } 
     
     // verifier pour chaque option que l'on a besoin
+    // verifier aprés chaque option que la valeur associé est correcte
     // verifier si -V ou -h ont été fait en premier, si oui alors on fait rien d'autre
     // regarder sur la vm avec rivemul -h pour plus de précision
     
