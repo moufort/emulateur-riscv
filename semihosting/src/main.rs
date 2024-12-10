@@ -1,5 +1,8 @@
 use std::env;
 use std::fs;
+use std::process::exit;
+use std::str::FromStr;
+use std::path::Path;
 
 mod Emul;
 mod Instruction;
@@ -7,38 +10,57 @@ mod Cpu;
 mod Memory;
 
 fn main() {
-    // Récupérer le 1er argument passé en paramètre
     let args: Vec<String> = env::args().collect();
-    println!("contains -v :{}", args.contains(&String::from("-v")));
 
-    if let Some(index) = args.iter().position(|x| *x == String::from("-v")) {
-        println!("L'index de -v est {}", index);
-    } else {
-        println!("-v n'est pas dans le vecteur");
-    } 
-    
-    // verifier pour chaque option que l'on a besoin
-    // verifier aprés chaque option que la valeur associé est correcte
-    // verifier si -V ou -h ont été fait en premier, si oui alors on fait rien d'autre
-    // regarder sur la vm avec rivemul -h pour plus de précision
-    
-    println!("args 0  :{}", args[0]);
-    if args.len() > 1 && &args[1] == "-h" {
+    if let Some(index) = args.iter().position(|x| *x == String::from("-h")) {
         show_help();
-    } else {
-        let file_path = &args[args.len() - 1];
-        let mut emul = Emul::Emul::init();
+        exit(0);
+    }
+
+    if let Some(index) = args.iter().position(|x| *x == String::from("-V")) {
+        println!("Version 0.1.0");
+        exit(0);
+    }
+
+    let mut memory_size = 512;
+    if let Some(index) = args.iter().position(|x| *x == String::from("-m")) {
+        match u32::from_str(&args[index + 1]){
+            Ok(response) => memory_size = response,
+            Err(err) => {println!("{}",err); exit(1)},
+        };
+    }
+
+    let mut reset_address = 0;
+    if let Some(index) = args.iter().position(|x| *x == String::from("-r")) {
+        match u32::from_str(&args[index + 1]){
+            Ok(response) => reset_address = response,
+            Err(err) => {println!("{}",err); exit(1)},
+        };
+    }
+
+    let file_path = &args[args.len() - 1];
+    if (Path::new(file_path).exists()) {
         emul.load_file(file_path);
+    }else{
+        eprintln!("Le fichier {} n'existe pas", file_path);
+        exit(1);
+    }
+    let mut emul = Emul::Emul::init(reset_address,memory_size);
+
+    if let Some(index) = args.iter().position(|x| *x == String::from("-i")) {
+        emul.emu_step_by_step_loop();
+    }else{
         emul.emu_loop();
     }
+
+    if let Some(index) = args.iter().position(|x| *x == String::from("-t")) {
+        emul.emu_step_by_step_loop();
+    }
+   
 }
 
 // A AJOUTER :
-// -  -r reset address
-// -  -i start debug
 // -  -t generate trace file
-// -  -m memory size
-// -  
 
 
 fn show_help(){
