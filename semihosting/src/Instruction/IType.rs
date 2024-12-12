@@ -16,8 +16,6 @@ pub fn get_line_String(bytes: u32) -> String {
         (0b0000011, 0b100) => String::from(&format!("lbu          x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),
         (0b0000011, 0b101) => String::from(&format!("lhu          x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),
         (0b0001111, 0b000) => String::from(&format!("fence        x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),
-        // (0b0001111, 0b000) => String::from(&format!("fencetso  x{}, x{}, {}    // 0x{:x}", rd, rs1, func12)),
-        // (0b0001111, 0b000) => String::from(&format!("pause x{},x{}, {}    // 0x{:x}", rd, rs1, func12)),
         (0b0010011, 0b000) => String::from(&format!("addi         x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),
         (0b0010011, 0b010) => String::from(&format!("slti         x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),
         (0b0010011, 0b011) => String::from(&format!("sltiu        x{}, x{}, {}    // 0x{:x}", rd, rs1, func12, func12)),

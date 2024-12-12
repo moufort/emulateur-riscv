@@ -12,12 +12,12 @@ mod Memory;
 fn main() {
     let args: Vec<String> = env::args().collect();
 
-    if let Some(index) = args.iter().position(|x| *x == String::from("-h")) {
+    if let Some(_) = args.iter().position(|x| *x == String::from("-h")) {
         show_help();
         exit(0);
     }
 
-    if let Some(index) = args.iter().position(|x| *x == String::from("-V")) {
+    if let Some(_) = args.iter().position(|x| *x == String::from("-V")) {
         println!("Version 0.1.0");
         exit(0);
     }
@@ -26,7 +26,7 @@ fn main() {
     if let Some(index) = args.iter().position(|x| *x == String::from("-m")) {
         match u32::from_str(&args[index + 1]){
             Ok(response) => memory_size = response,
-            Err(err) => {println!("{}",err); exit(1)},
+            Err(err) => {println!("{} {}",&args[index + 1],err); exit(1)},
         };
     }
 
@@ -34,20 +34,21 @@ fn main() {
     if let Some(index) = args.iter().position(|x| *x == String::from("-r")) {
         match u32::from_str(&args[index + 1]){
             Ok(response) => reset_address = response,
-            Err(err) => {println!("{}",err); exit(1)},
+            Err(err) => {println!("{} {}",&args[index + 1],err); exit(1)},
         };
     }
 
+    let mut emul = Emul::Emul::init(reset_address,memory_size);
+    
     let file_path = &args[args.len() - 1];
-    if (Path::new(file_path).exists()) {
+    if Path::new(file_path).exists() {
         emul.load_file(file_path);
     }else{
         eprintln!("Le fichier {} n'existe pas", file_path);
         exit(1);
     }
-    let mut emul = Emul::Emul::init(reset_address,memory_size);
 
-    if let Some(index) = args.iter().position(|x| *x == String::from("-i")) {
+    if let Some(_) = args.iter().position(|x| *x == String::from("-i")) {
         emul.emu_step_by_step_loop();
     }else{
         emul.emu_loop();
@@ -61,7 +62,6 @@ fn main() {
 
 // A AJOUTER :
 // -  -t generate trace file
-
 
 fn show_help(){
     let contents = fs::read_to_string("../res/disas_help.txt")

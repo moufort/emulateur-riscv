@@ -14,17 +14,15 @@ impl Emul{
 
     pub fn init(reset_address: u32, memory_size: u32) -> Emul{
         return Self {
-            cpu: Cpu::init(),
-            memoire: Memory::init(),
+            cpu: Cpu::init(reset_address),
+            memoire: Memory::init(memory_size),
         };
     }
 
     pub fn load_file(&mut self, file_path: &String){
         // LIRE UN FICHIER
         let contents = fs::read(file_path).unwrap();
-    
         let taille_a_copier = contents.len().min(self.memoire.get_memory().len());
-    
         // Copier les données dans le tableau memoire
         self.memoire.get_mutable_memory()[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
     }
@@ -41,10 +39,6 @@ impl Emul{
 
     pub fn decode_memoire(&mut self){
         let mut offset = 0;
-        // let slice = match self.memoire.get_slice_of_memory(0,self.cpu.get_pc()) {
-        //     Err(_err) => print!(),
-        //     Ok(response) => response.try_into().unwrap(),
-        // };
         for byte_pair in self.memoire.get_memory()[0 as usize..self.cpu.get_pc() as usize].chunks(4) {
             let short = if byte_pair.len() == 4 {
                 // Si nous avons un chunk complet de 4 octets
@@ -64,7 +58,6 @@ impl Emul{
             Err(err) => return Err(err),
             Ok(response) => response.try_into().unwrap(),
         };
-
         return Ok(u32::from_le_bytes(slice));
     }
 
@@ -73,15 +66,11 @@ impl Emul{
             Err(err) => return Err(err),
             Ok(response) => response,
         };
-        // println!("{}", self.decode_message(instruc, self.cpu.get_pc()));
         return Instruction::execute_line_String(instruc, &mut self.cpu, &mut self.memoire);
     }
     
     pub fn emu_loop(&mut self) {
-        // boucle infinie
-        // PENSER A METTRE UNE FIN
         let end = loop {
-            // println!("offset to the start of loop = 0x{:x}", self.cpu.get_pc());
             match self.execute_next_instruction(){
                 Ok(_response) => {self.cpu.incr_bytes_pc(); ""},
                 Err(error) => break error,
@@ -100,8 +89,6 @@ impl Emul{
     }
     
     pub fn emu_step_by_step_loop(&mut self) {
-        // boucle infinie
-        // PENSER A METTRE UNE FIN
         let end = loop {
             self.cpu.show_cpu();
             match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
@@ -143,14 +130,12 @@ impl Emul{
     }
 
     pub fn IsSemihosting(&mut self) -> bool{
-        println!("IS SEMI HOSTING");
         self.cpu.decr_bytes_pc();
         let mut instruc = match self.get_next_instruction() {
             Err(_err) => return false,
             Ok(response) => response,
         };
         let part1 = self.decode_message(instruc, 0) == "00000000: slli         x0, x0, 31    // 0x1f";
-        println!("{}",self.decode_message(instruc, 0));
         self.cpu.incr_bytes_pc();
         self.cpu.incr_bytes_pc();
         instruc = match self.get_next_instruction() {
@@ -159,7 +144,6 @@ impl Emul{
         };
         self.cpu.decr_bytes_pc();
         let part2 = self.decode_message(instruc, 0) == "00000000: srai         x0, x0, 7    // 0x7";
-        println!("{}",self.decode_message(instruc, 0));
         return part1 && part2
     }
 
@@ -174,11 +158,6 @@ impl Emul{
             Err(_err) => 0,
         };
 
-        // match x10_cpu_register{
-        //     0x101 => println!("All test pass"),
-        //     0x102 => println!("Test {x11_cpu_register} didnt pass"),
-        // };
-
         if x10_cpu_register == 0x101 {
             println!("All test pass");
         } else if x10_cpu_register == 0x102 {
@@ -188,10 +167,6 @@ impl Emul{
         if x10_cpu_register == 0x03 || x10_cpu_register == 0x04{
 
             x10_cpu_register = x10_cpu_register << 0 | 0x40000 << 8;
-            // let mut x11_cpu_register = match self.cpu.get_regs_value_at(11){
-            //     Ok(response) => response,
-            //     Err(_err) => 0,
-            // };
             let mut c = self.memoire.read(x11_cpu_register);
 
             while c != 0{
