@@ -29,7 +29,7 @@ impl Emul{
 
     pub fn decode_message(&self, bytes: u32, offset: u32) -> String{
         let opcode = bytes & 0b111_1111;
-        match Instruction::instruction_line_String(bytes){
+        match Instruction::instruction_line_string(bytes){
             Err(_err) => return String::from(&format!("instruction set error: invalid opcode: error value: 0x{:x} for {:08x} at offset {:08x}",opcode, bytes, offset)),
             Ok(response) => {
                 return String::from(&format!("{:08x}: {response}", offset));

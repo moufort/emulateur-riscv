@@ -1,6 +1,6 @@
 use crate::Cpu::Cpu;
 
-pub fn get_line_String(bytes: u32) -> String {
+pub fn get_line_string(bytes: u32) -> String {
     let func3 = (bytes >> 12) & 0b111;
     let rs1 = (bytes >> 15) & 0b11111;
     let rs2 = (bytes >> 20) & 0b11111;

@@ -7,14 +7,14 @@ mod UType;
 use crate::Cpu::Cpu as OtherCpu;
 use crate::Memory::Memory;
 
-pub fn get_line_String(bytes: u32) -> Result<String,String> {
+pub fn get_line_string(bytes: u32) -> Result<String,String> {
     match bytes & 0b1111111 {
-        0b0000011 | 0b0001111 | 0b0010011 |0b1100111 |0b1110011 => Ok(IType::get_line_String(bytes)),// I Type
-        0b0110011 => Ok(RType::get_line_String(bytes)),// R Type
-        0b0100011 => Ok(SType::get_line_String(bytes)),// S Type
-        0b1100011 => Ok(SbType::get_line_String(bytes)),// Sb Type
-        0b0010111 | 0b0110111 => Ok(UType::get_line_String(bytes)),// U Type
-        0b1101111 => Ok(UjType::get_line_String(bytes)),// Uj Type
+        0b0000011 | 0b0001111 | 0b0010011 |0b1100111 |0b1110011 => Ok(IType::get_line_string(bytes)),// I Type
+        0b0110011 => Ok(RType::get_line_string(bytes)),// R Type
+        0b0100011 => Ok(SType::get_line_string(bytes)),// S Type
+        0b1100011 => Ok(SbType::get_line_string(bytes)),// Sb Type
+        0b0010111 | 0b0110111 => Ok(UType::get_line_string(bytes)),// U Type
+        0b1101111 => Ok(UjType::get_line_string(bytes)),// Uj Type
         0b0000000 => {match bytes == 0 {
             _True => return Err(String::from("end_of_file")),
         }},
@@ -22,8 +22,8 @@ pub fn get_line_String(bytes: u32) -> Result<String,String> {
     }
 }
 
-pub fn instruction_line_String(bytes: u32) -> Result<String, String> {
-    match get_line_String(bytes) {
+pub fn instruction_line_string(bytes: u32) -> Result<String, String> {
+    match get_line_string(bytes) {
         Err(err) => Err(err),
         Ok(response) => {
             if response.eq(&String::from("error")) {

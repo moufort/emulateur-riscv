@@ -16,7 +16,7 @@ impl Cpu{
     }
 
     pub fn get_regs_value_at(&self, index: u32) -> Result<u32, String>{
-        if index<0 || index>31 {
+        if index>31 {
             return Err(String::from("index regs out of bound"));
             //  A MODIFIER CAR C'EST PAS BON, J'ÉVITE JUSTE LE PROBLÈME
         }
@@ -24,17 +24,10 @@ impl Cpu{
     }
 
     pub fn set_regs_unsigned_value_at(&mut self, index: u32, value: u32) -> Result<(), String> {
-        if index<0 || index>32 {
+        if index>32 {
             return Err(String::from("index regs out of bound"));
         } else if index != 0 {self.regs[index as usize] = value} // Si erreur dans arrangement des bytes, essayer avec to_be_bytes
         return Ok(());
-    }
-    
-    pub fn set_regs_signed_value_at(&mut self, index: u32, value: i32) -> Result<(), String> {
-        match u32::try_from(value){
-            Ok(u32_format_value) => self.set_regs_unsigned_value_at(index,u32_format_value),
-            Err(e) => Err(String::from(&format!("{e}"))),
-        }
     }
 
     pub fn get_pc(&self) -> u32{

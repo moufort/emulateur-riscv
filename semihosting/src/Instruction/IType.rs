@@ -1,7 +1,7 @@
 use crate::Cpu::Cpu;
 use crate::Memory::Memory;
 
-pub fn get_line_String(bytes: u32) -> String {
+pub fn get_line_string(bytes: u32) -> String {
     let opcode = bytes & 0b1111111;
     let rd = (bytes >> 7) & 0b11111;
     let func3 = (bytes >> 12) & 0b111;

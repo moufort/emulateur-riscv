@@ -1,6 +1,6 @@
 use crate::Cpu::Cpu;
 
-pub fn get_line_String(bytes: u32) -> String {
+pub fn get_line_string(bytes: u32) -> String {
     let opcode = bytes & 0b1111111;
     let rd = (bytes >> 7) & 0b11111;
     let imm12 = bytes >> 12;

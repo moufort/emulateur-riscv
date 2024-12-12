@@ -1,14 +1,12 @@
 pub struct Memory{
-    // memory: Vec<u8>,
     memory: [u8; 512 * 1024],
-    
 }
 
 impl Memory{
 
     pub fn init(memory_size: u32) -> Memory{
         return Self {
-            // memory: Vec::with_capacity((memory_size * 1024) as usize),
+            // let binding = Vec::with_capacity((memory_size * 1024) as usize),
             memory: [0b0; 512 * 1024],
         };
     }
