@@ -105,10 +105,33 @@ impl Emul{
                         Err(_error) =>{"next instruction bug"},
                     }
                 },
-                "reset" =>  break "",
+                "reset" => {self.cpu.reset_pc(); ""},
                 "continue" => break "emu_loop",
                 "exit" => break "",
-                _ => "",
+                cmd if cmd.starts_with("x/") => {
+                    // Analyse de la commande `x/COUNT ADDRESS`
+                    let parts: Vec<&str> = cmd[2..].split_whitespace().collect();
+                    if parts.len() == 2 {
+                        if let (Ok(count), Ok(address)) = (parts[0].parse::<u32>(), parts[1].parse::<u32>()) {
+                            for i in 0..count{
+                                let temp_addr = address + (i * 4);
+                                let slice = match self.memoire.get_slice_of_memory(temp_addr, temp_addr + 4){
+                                    Ok(response) => {
+                                        let short = u32::from_le_bytes([response[0], response[1], response[2], response[3]]);
+                                        println!("{:x}",short);
+                                    },
+                                    Err(err) => println!("{err}"),
+                                };
+                            }
+                        } else {
+                            println!("Erreur : paramètres invalides pour la commande x/COUNT ADDRESS.");
+                        }
+                    } else {
+                        println!("Usage : x/COUNT ADDRESS");
+                    }
+                    ""
+                },
+                _ => "invalid input",
             };
         };
     

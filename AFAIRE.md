@@ -1,8 +1,3 @@
-# MEMORY 
-
-- passer en Vec<u8> pour être dynamique
-- repérer les methodes a ajouter dans la méthodes, comme ajouter un tableau a une certaines adresses
-
 # CPU
 
 - ajouter des sécurité et des vérifications pour éviter les bugs non prévus

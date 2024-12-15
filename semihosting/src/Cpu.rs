@@ -1,12 +1,13 @@
 pub struct Cpu{
     regs: [u32; 32],
     pc: u32,
+    reset: u32,
 }
 
 impl Cpu{
 
     pub fn init(reset_address: u32) -> Cpu{
-        return Self {regs: [0b0; 32], pc: reset_address};
+        return Self {regs: [0b0; 32], pc: reset_address, reset: reset_address};
     }
 
     pub fn show_cpu(&self){
@@ -38,11 +39,15 @@ impl Cpu{
         self.pc = value;
     }
 
+    pub fn reset_pc(&mut self){
+        self.pc = self.reset;
+    }
+
     pub fn incr_bytes_pc(&mut self){
-        return self.pc = self.pc + 4;
+        self.pc = self.pc + 4;
     }
 
     pub fn decr_bytes_pc(&mut self){
-        return self.pc = self.pc - 4;
+        self.pc = self.pc - 4;
     }
 }
