@@ -1,13 +1,13 @@
 pub struct Memory{
-    memory: [u8; 512 * 1024],
+    // memory: [u8; 512 * 1024],
+    memory: Vec<u8>,
 }
 
 impl Memory{
 
     pub fn init(memory_size: u32) -> Memory{
         return Self {
-            // let binding = Vec::with_capacity((memory_size * 1024) as usize),
-            memory: [0b0; 512 * 1024],
+            memory: vec![0; (memory_size * 1024) as usize],
         };
     }
 
@@ -27,21 +27,33 @@ impl Memory{
         }
     }
 
-    pub fn get_memory(&self) -> &[u8]{
-        return &self.memory;
+    pub fn len(&self) -> usize{
+        return self.memory.capacity();
     }
 
-    pub fn get_mutable_memory(&mut self) -> &mut [u8]{
-        return &mut self.memory;
+    pub fn capacity(&self) -> usize{
+        return self.memory.capacity();
     }
 
     pub fn get_slice_of_memory(&self, start: u32, end: u32) -> Result<Vec<u8>,String>{
         let start_as_usize = start as usize;
         let end_as_usize = end as usize;
 
-        if start_as_usize > self.memory.len() || end_as_usize > self.memory.len() {
-            return Err(String::from("end_of_file"));
+        if start_as_usize > self.len() || end_as_usize > self.len() {
+            return Err(String::from("out of file"));
         }
         return Ok(self.memory[start_as_usize..end_as_usize].try_into().expect("Slice with incorrect length"));
+    }
+
+    pub fn set_slice_of_memory(&mut self, start: u32, end: u32, other: &[u8]) -> Result<(),String> {
+        let start_as_usize = start as usize;
+        let end_as_usize = end as usize;
+
+        if start_as_usize > self.len() || end_as_usize > self.len() {
+            return Err(String::from("out of file"));
+        }
+
+        self.memory[start_as_usize..end_as_usize].copy_from_slice(&other[..other.len()]);
+        return Ok(());
     }
 }

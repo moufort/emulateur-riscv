@@ -118,7 +118,7 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &mut Memory) -> Result<(),Str
             }
         },
 
-        (0b1100111, 0b000) => {println!("{unsigned_rs1}");
+        (0b1100111, 0b000) => {
             match cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() +4 ){
                 Ok(_value) => {cpu.set_pc((((unsigned_rs1 as i32 )+ signed_imm) as u32 & !1) -4);Ok(())},
                 Err(err) => Err(err),

@@ -22,9 +22,10 @@ impl Emul{
     pub fn load_file(&mut self, file_path: &String){
         // LIRE UN FICHIER
         let contents = fs::read(file_path).unwrap();
-        let taille_a_copier = contents.len().min(self.memoire.get_memory().len());
+        let taille_a_copier = contents.len().min(self.memoire.capacity());
         // Copier les données dans le tableau memoire
-        self.memoire.get_mutable_memory()[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
+        self.memoire.set_slice_of_memory(0,taille_a_copier as u32, &contents);
+        // self.memoire.get_mutable_memory()[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
     }
 
     pub fn decode_message(&self, bytes: u32, offset: u32) -> String{
@@ -37,21 +38,21 @@ impl Emul{
         }
     }
 
-    pub fn decode_memoire(&mut self){
-        let mut offset = 0;
-        for byte_pair in self.memoire.get_memory()[0 as usize..self.cpu.get_pc() as usize].chunks(4) {
-            let short = if byte_pair.len() == 4 {
-                // Si nous avons un chunk complet de 4 octets
-                u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]])
-            } else {
-                // Si nous avons un chunk partiel (moins de 4 octets), on complète avec des zéros devant
-                let  padded = [0u8; 4];
-                u32::from_le_bytes(padded)
-            };
-            println!("{}",self.decode_message(short, offset));
-            offset = offset + 0b0100;
-        }
-    }
+    // pub fn decode_memoire(&mut self){
+    //     let mut offset = 0;
+    //     for byte_pair in self.memoire.get_memory()[0 as usize..self.cpu.get_pc() as usize].chunks(4) {
+    //         let short = if byte_pair.len() == 4 {
+    //             // Si nous avons un chunk complet de 4 octets
+    //             u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]])
+    //         } else {
+    //             // Si nous avons un chunk partiel (moins de 4 octets), on complète avec des zéros devant
+    //             let  padded = [0u8; 4];
+    //             u32::from_le_bytes(padded)
+    //         };
+    //         println!("{}",self.decode_message(short, offset));
+    //         offset = offset + 0b0100;
+    //     }
+    // }
 
     pub fn get_next_instruction(&mut self) -> Result<u32,String>{
         let slice = match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
@@ -76,7 +77,7 @@ impl Emul{
                 Err(error) => break error,
             };
         };
-        if end != "end_of_file" {
+        if end != "out of file" {
             println!("{end}");
             if end == "ebreak" && self.IsSemihosting(){
                 self.start_semi_hosting();
@@ -84,7 +85,8 @@ impl Emul{
                 self.emu_step_by_step_loop();
             }
         }else{
-            self.decode_memoire();
+            println!("NOUS SOMME SORTI DU VEC");
+            // self.decode_memoire();
         }
     }
     
