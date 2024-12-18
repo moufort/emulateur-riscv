@@ -28,7 +28,7 @@ impl Memory{
     }
 
     pub fn len(&self) -> usize{
-        return self.memory.capacity();
+        return self.memory.len();
     }
 
     pub fn capacity(&self) -> usize{

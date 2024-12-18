@@ -48,14 +48,14 @@ fn main() {
         exit(1);
     }
 
-    if let Some(_) = args.iter().position(|x| *x == String::from("-i")) {
-        emul.emu_step_by_step_loop();
-    }else{
-        emul.emu_loop();
-    }
+    // if let Some(_) = args.iter().position(|x| *x == String::from("-i")) {
+    //     emul.emu_step_by_step_loop();
+    // }else{
+    //     emul.emu_loop();
+    // }
 
     if let Some(index) = args.iter().position(|x| *x == String::from("-t")) {
-        emul.emu_step_by_step_loop();
+        fs::write("foo.txt", emul.decode_memoire());
     }
    
 }

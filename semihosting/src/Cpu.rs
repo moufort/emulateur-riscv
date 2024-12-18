@@ -11,7 +11,7 @@ impl Cpu{
     }
 
     pub fn show_cpu(&self){
-        for i in 0..7{
+        for i in 0..8{
             println!("x{:02}  = {:08x}  x{:02}  = {:08x}  x{:02}  = {:08x}  x{:02}  = {:08x}", 4*i, self.regs[4*i], 4*i+1, self.regs[4*i+1], 4*i+2, self.regs[4*i+2], 4*i+3, self.regs[4*i+3]);
         }
     }
@@ -19,7 +19,6 @@ impl Cpu{
     pub fn get_regs_value_at(&self, index: u32) -> Result<u32, String>{
         if index>31 {
             return Err(String::from("index regs out of bound"));
-            //  A MODIFIER CAR C'EST PAS BON, J'ÉVITE JUSTE LE PROBLÈME
         }
         return Ok(self.regs[index as usize]);
     }
@@ -27,7 +26,7 @@ impl Cpu{
     pub fn set_regs_unsigned_value_at(&mut self, index: u32, value: u32) -> Result<(), String> {
         if index>32 {
             return Err(String::from("index regs out of bound"));
-        } else if index != 0 {self.regs[index as usize] = value} // Si erreur dans arrangement des bytes, essayer avec to_be_bytes
+        } else if index != 0 {self.regs[index as usize] = value}
         return Ok(());
     }
 
@@ -47,7 +46,11 @@ impl Cpu{
         self.pc = self.pc + 4;
     }
 
-    pub fn decr_bytes_pc(&mut self){
+    pub fn decr_bytes_pc(&mut self) -> Result<(), String>{
+        if self.pc < 4 {
+            return Err(String::from("PC can't be negativ"));
+        }
         self.pc = self.pc - 4;
+        return Ok(());
     }
 }

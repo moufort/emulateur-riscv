@@ -16,7 +16,4 @@
 
 # emul
 
-- ajouter les opérations de débug restant
 - ajouter les options pour la commandes manquantes
-- changer decode_memoire pour qu'ils ressemblent plus a emu_loop
-- changer les rendu de string pour qu'ils renvoie un string au lieu de prinln direct
