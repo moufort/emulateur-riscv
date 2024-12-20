@@ -55,13 +55,13 @@ fn main() {
     // }
 
     if let Some(index) = args.iter().position(|x| *x == String::from("-t")) {
-        fs::write("foo.txt", emul.decode_memoire());
+        match fs::write(args[index + 1].clone(), emul.decode_memoire()){
+            Ok(_) => (),
+            Err(err) => {eprintln!("{} \n {}", args[index + 1],err);exit(1)},
+        }
     }
    
 }
-
-// A AJOUTER :
-// -  -t generate trace file
 
 fn show_help(){
     let contents = fs::read_to_string("../res/disas_help.txt")

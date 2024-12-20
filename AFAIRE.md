@@ -13,7 +13,3 @@
 # test
 
 - essayer de faire tourné les test type crc pour s'assurer du bon fonctionnement du programme
-
-# emul
-
-- ajouter les options pour la commandes manquantes
