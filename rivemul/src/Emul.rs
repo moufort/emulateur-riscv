@@ -12,26 +12,22 @@ pub struct Emul{
 
 impl Emul{
 
-    pub fn init() -> Emul{
+    pub fn init(reset_address: u32, memory_size: u32) -> Emul{
         return Self {
-            cpu: Cpu::init(),
-            memoire: Memory::init(),
+            cpu: Cpu::init(reset_address),
+            memoire: Memory::init(memory_size),
         };
     }
 
     pub fn load_file(&mut self, file_path: &String){
-        // LIRE UN FICHIER
         let contents = fs::read(file_path).unwrap();
-    
-        let taille_a_copier = contents.len().min(self.memoire.get_memory().len());
-    
-        // Copier les données dans le tableau memoire
-        self.memoire.get_mutable_memory()[..taille_a_copier].copy_from_slice(&contents[..taille_a_copier]);
+        let taille_a_copier = contents.len().min(self.memoire.capacity());
+        self.memoire.set_slice_of_memory(0,taille_a_copier as u32, &contents);
     }
 
     pub fn decode_message(&self, bytes: u32, offset: u32) -> String{
         let opcode = bytes & 0b111_1111;
-        match Instruction::instruction_line_String(bytes){
+        match Instruction::instruction_line_string(bytes){
             Err(_err) => return String::from(&format!("instruction set error: invalid opcode: error value: 0x{:x} for {:08x} at offset {:08x}",opcode, bytes, offset)),
             Ok(response) => {
                 return String::from(&format!("{:08x}: {response}", offset));
@@ -39,20 +35,19 @@ impl Emul{
         }
     }
 
-    pub fn decode_memoire(&self){
-        let mut offset = 0;
-        for byte_pair in self.memoire.get_memory().chunks(4) {
-            let short = if byte_pair.len() == 4 {
-                // Si nous avons un chunk complet de 4 octets
-                u32::from_le_bytes([byte_pair[0], byte_pair[1], byte_pair[2], byte_pair[3]])
-            } else {
-                // Si nous avons un chunk partiel (moins de 4 octets), on complète avec des zéros devant
-                let  padded = [0u8; 4];
-                u32::from_le_bytes(padded)
+    pub fn decode_memoire(&mut self) -> String {
+        let mut string = String::from("");
+        loop {
+            match self.get_next_instruction(){
+                Ok(response) => {
+                    if response == 0 {break};
+                    string = string + &self.decode_message(response, self.cpu.get_pc()) + "\n";
+                    self.cpu.incr_bytes_pc()
+                },
+                Err(error) => break,
             };
-            self.decode_message(short, offset);
-            offset = offset + 0b0100;
-        }
+        };
+        return string;
     }
 
     pub fn get_next_instruction(&mut self) -> Result<u32,String>{
@@ -60,7 +55,6 @@ impl Emul{
             Err(err) => return Err(err),
             Ok(response) => response.try_into().unwrap(),
         };
-
         return Ok(u32::from_le_bytes(slice));
     }
 
@@ -69,34 +63,26 @@ impl Emul{
             Err(err) => return Err(err),
             Ok(response) => response,
         };
-        return Instruction::execute_line_String(instruc, &mut self.cpu, self.memoire.get_mutable_memory());
+        return Instruction::execute_line_String(instruc, &mut self.cpu, &mut self.memoire);
     }
     
     pub fn emu_loop(&mut self) {
-        // boucle infinie
-        // PENSER A METTRE UNE FIN
         let end = loop {
             match self.execute_next_instruction(){
-                Ok(_response) => {self.cpu.incr_bytes_pc(); ""},
+                Ok(_response) => self.cpu.incr_bytes_pc(),
                 Err(error) => break error,
             };
         };
-    
-        if end != "end_of_file" {
-            println!("{}", end);
+        if end != "out of file" {
             self.emu_step_by_step_loop();
-        }else{
-            self.decode_memoire();
         }
     }
     
     pub fn emu_step_by_step_loop(&mut self) {
-        // boucle infinie
-        // PENSER A METTRE UNE FIN
         let end = loop {
             self.cpu.show_cpu();
             match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
-                Ok(response) => println!("{}",self.decode_message(u32::from_le_bytes(response.try_into().unwrap()),0b0)),
+                Ok(response) => println!("{}",self.decode_message(u32::from_le_bytes(response.try_into().unwrap()),self.cpu.get_pc())),
                 Err(error) => println!("{}",error),
             }
             match Emul::input_user_debug_command().as_str(){
@@ -107,10 +93,26 @@ impl Emul{
                         Err(_error) =>{"next instruction bug"},
                     }
                 },
-                "reset" =>  break "",
+                "reset" => {self.cpu.reset_pc(); ""},
                 "continue" => break "emu_loop",
                 "exit" => break "",
-                _ => "",
+                cmd if cmd.starts_with("x/") => {
+                    // Analyse de la commande `x/COUNT ADDRESS`
+                    let parts: Vec<&str> = cmd[2..].split_whitespace().collect();
+                    if parts.len() == 2 {
+                        if let (Ok(count), Ok(address)) = (parts[0].parse::<u32>(), parts[1].parse::<u32>()) {
+                            for i in 0..count{
+                                println!("{:x}",self.memoire.read(address + i));
+                            }
+                        } else {
+                            println!("Erreur : paramètres invalides pour la commande x/COUNT ADDRESS.");
+                        }
+                    } else {
+                        println!("Usage : x/COUNT ADDRESS");
+                    }
+                    ""
+                },
+                _ => "invalid input",
             };
         };
     
