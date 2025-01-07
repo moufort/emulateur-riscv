@@ -1,0 +1,14 @@
+Rivemul is a terminal simple emulator of the RISC-V RV32I architecture
+
+Usage: rivemul [OPTIONS] [MEMORY_SEGMENT]...
+
+Arguments:
+  [MEMORY_SEGMENT]...  The files to load into memory. Format is file:base_addr.  If :base_addr is not provided, defaults to 0. The files and their base_addr must fit somewhere in the two memory banks
+
+Options:
+  -r, --reset-addr <RESET_ADDR>  The reset address [default: 0x0]
+  -i, --interactive              Start in Interactive (debug) mode
+  -t, --trace-file <TRACE_FILE>  Generate a trace file
+  -m, --mem-size <MEM_SIZE>      Memory size (in KB). This memory size will be split in 2 memory banks: [default: 512]
+  -h, --help                     Print help (see more with '--help')
+  -V, --version                  Print version

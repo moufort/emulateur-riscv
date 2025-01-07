@@ -46,7 +46,7 @@ fn decode_message(bytes: u32, offset: u32){
 }
 
 fn show_help(){
-    let contents = fs::read_to_string("../res/disas_help.txt")
+    let contents = fs::read_to_string("../res/help_text/disas_help.txt")
         .expect("Should have been able to read the file");
     println!("{contents}");
 }
