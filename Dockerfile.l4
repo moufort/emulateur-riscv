@@ -1,6 +1,9 @@
 FROM debian
 COPY ./semihosting /semihosting
 COPY ./res /res
-RUN cd semihosting
-RUN cargo build
-RUN ./debug/target/semihosting
+
+ENTRYPOINT ["semihosting/target/debug/semihosting"]
+
+RUN apt-get update
+RUN apt-get install -y cargo
+RUN cd semihosting && cargo build

@@ -1,6 +1,9 @@
 FROM debian
 COPY ./disas /disas
 COPY ./res /res
-RUN cd disas
-RUN cargo build
-RUN ./debug/target/disas
+
+ENTRYPOINT ["disas/target/debug/disas"]
+
+RUN apt-get update
+RUN apt-get install -y cargo
+RUN cd disas && cargo build

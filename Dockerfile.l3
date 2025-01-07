@@ -1,6 +1,9 @@
 FROM debian
 COPY ./rivemul /rivemul
 COPY ./res /res
-RUN cd rivemul
-RUN cargo build
-RUN ./debug/target/rivemul
+
+ENTRYPOINT ["rivemul/target/debug/rivemul"]
+
+RUN apt-get update
+RUN apt-get install -y cargo
+RUN cd rivemul && cargo build
