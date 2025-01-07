@@ -1,0 +1,6 @@
+FROM debian
+COPY ./disas /disas
+COPY ./res /res
+RUN cd disas
+RUN cargo build
+RUN ./debug/target/disas

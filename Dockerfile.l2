@@ -1,0 +1,6 @@
+FROM debian
+COPY ./decode_riscv /decode_riscv
+COPY ./res /res
+RUN cd decode_riscv
+RUN cargo build
+RUN ./debug/target/decode_riscv

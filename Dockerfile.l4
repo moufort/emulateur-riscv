@@ -1,0 +1,6 @@
+FROM debian
+COPY ./semihosting /semihosting
+COPY ./res /res
+RUN cd semihosting
+RUN cargo build
+RUN ./debug/target/semihosting
