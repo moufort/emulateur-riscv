@@ -1,9 +1,9 @@
 FROM debian
-COPY ./decode_riscv /decode_riscv
+COPY ./disas /disas
 COPY ./res /res
 
-ENTRYPOINT ["decode_riscv/target/debug/decode_riscv"]
+ENTRYPOINT ["disas/target/debug/disas"]
 
 RUN apt-get update
 RUN apt-get install -y cargo
-RUN cd decode_riscv && cargo build
+RUN cd disas && cargo build

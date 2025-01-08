@@ -1,15 +1,24 @@
 use std::env;
 use std::fs;
 
+use std::process::exit;
+use std::path::Path;
+
 fn main() {
-    // Récupérer le 1er argument passé en paramètre
     let args: Vec<String> = env::args().collect();
-    if args.len() > 1 && &args[1] == "-h" {
+
+    if let Some(_) = args.iter().position(|x| (*x == String::from("-h") || *x == String::from("--help"))) {
         show_help();
-    } else {
-        let file_path = &args[args.len() - 1];
+        exit(0);
+    }
+
+    let file_path = &args[args.len() - 1];
+    if Path::new(file_path).exists() {
         println!("{file_path}");
         extract_line(file_path);
+    }else{
+        eprintln!("Le fichier {} n'existe pas", file_path);
+        exit(1);
     }
 }
 
