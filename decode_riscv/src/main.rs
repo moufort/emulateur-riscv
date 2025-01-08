@@ -62,13 +62,13 @@ fn decode_message(bytes: u32, offset: u32){
 
 fn from_opcode(opcode: u32) -> Result<String, String> {
     match opcode {
-        0b1100011 => Ok(String::from("BRANCH,S_B")),
+        0b1100011 => Ok(String::from("BRANCH,Sb")),
         0b1100111 => Ok(String::from("JALR,I")),
         0b0000011 => Ok(String::from("LOAD,I")),
         0b0001111 => Ok(String::from("MISCMEM,I")),
         0b0010011 => Ok(String::from("OPIMM,I")),
         0b1110011 => Ok(String::from("SYSTEM,I")),
-        0b1101111 => Ok(String::from("JAL,U")),
+        0b1101111 => Ok(String::from("JAL,Uj")),
         0b0110011 => Ok(String::from("OP,R")),
         0b0100011 => Ok(String::from("STORE,S")),
         0b0010111 => Ok(String::from("AUIPC,U")),
