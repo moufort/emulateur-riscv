@@ -53,11 +53,11 @@ fn main() {
         exit(1);
     }
 
-    // if let Some(_) = args.iter().position(|x| (*x == String::from("-i") || *x == String::from("--interactive"))) {
-    //     emul.emu_step_by_step_loop();
-    // }else{
-    //     emul.emu_loop();
-    // }
+    if let Some(_) = args.iter().position(|x| (*x == String::from("-i") || *x == String::from("--interactive"))) {
+        emul.emu_step_by_step_loop();
+    }else{
+        emul.emu_loop();
+    }
 
     if let Some(index) = args.iter().position(|x| (*x == String::from("-t") || *x == String::from("--trace-file"))) {
         match fs::write(args[index + 1].clone(), emul.decode_memoire()){

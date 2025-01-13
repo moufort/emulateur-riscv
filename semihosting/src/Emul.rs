@@ -76,6 +76,8 @@ impl Emul{
         if end != "out of file" {
             if end == "ebreak" && self.IsSemihosting(){
                 self.start_semi_hosting();
+                // self.cpu.incr_bytes_pc();
+                // self.emu_loop();
             }else{
                 self.emu_step_by_step_loop();
             }
