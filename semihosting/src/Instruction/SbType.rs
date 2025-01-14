@@ -38,11 +38,11 @@ pub fn get_line_string(bytes: u32) -> String {
         };
 
         let imm_1_4 = (bytes >> 8) & 0b1111;
-        let imm_5_10 = (bytes >> 25) & 0b11111;
+        let imm_5_10 = (bytes >> 25) & 0b111111;
         let imm_11 = (bytes >> 7) & 0b1;
         let imm_12 = (bytes >> 31) & 0b1;
 
-        let unsigned_imm = imm_1_4 << 1 | imm_5_10 << 5 | imm_11 << 10 | imm_12 << 11;
+        let unsigned_imm = imm_1_4 << 1 | imm_5_10 << 5 | imm_11 << 11 | imm_12 << 12;
         let imm = (((unsigned_imm) as i32) << 20) >> 20;
 
         match func3 {

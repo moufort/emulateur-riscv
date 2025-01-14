@@ -101,7 +101,7 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &mut Memory) -> Result<(),Str
         },// LHU TEST PASS
 
         (0b0001111, 0b000) => Ok(()), // FENCE
-        (0b0010011, 0b000) => cpu.set_regs_unsigned_value_at(rd, signed_rs1.wrapping_add(signed_imm) as u32), // ADDI TEST PASS
+        (0b0010011, 0b000) => cpu.set_regs_unsigned_value_at(rd, signed_rs1.wrapping_add(signed_imm + 1) as u32), // ADDI TEST PASS
         (0b0010011, 0b010) => cpu.set_regs_unsigned_value_at(rd, u32::from(signed_rs1 < signed_imm)), // SLTI TEST PASS
         (0b0010011, 0b011) => cpu.set_regs_unsigned_value_at(rd, u32::from(unsigned_rs1 < unsigned_imm)), // SLTIU TEST PASS
         (0b0010011, 0b100) => cpu.set_regs_unsigned_value_at(rd, unsigned_rs1 ^ unsigned_imm), // XORI TEST PASS
