@@ -37,6 +37,7 @@ impl Emul{
 
     pub fn decode_memoire(&mut self) -> String {
         let mut string = String::from("");
+        self.cpu.reset_pc();
         loop {
             match self.get_next_instruction(){
                 Ok(response) => {
@@ -104,7 +105,7 @@ impl Emul{
                     // Analyse de la commande `x/COUNT ADDRESS`
                     let parts: Vec<&str> = cmd[2..].split_whitespace().collect();
                     if parts.len() == 2 {
-                        if let (Ok(count), Ok(address)) = (parts[0].parse::<u32>(), parts[1].parse::<u32>()) {
+                        if let (Ok(count), Ok(address)) = (parts[0].parse::<u32>(), parse_u32(parts[1])) {
                             for i in 0..count{
                                 println!("{:x}",self.memoire.read(address + i));
                             }
@@ -188,5 +189,15 @@ impl Emul{
         } else{
             
         }
+    }
+}
+
+fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
+    if let Some(stripped) = input.strip_prefix("0x") {
+        // Hexadécimal: parse avec base 16
+        u32::from_str_radix(stripped, 16)
+    } else {
+        // Décimal: parse normalement
+        input.parse::<u32>()
     }
 }
