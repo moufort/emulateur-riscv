@@ -111,7 +111,11 @@ impl Emul{
                     if parts.len() == 2 {
                         if let (Ok(count), Ok(address)) = (parts[0].parse::<u32>(), parse_u32(parts[1])) {
                             for i in 0..count{
-                                println!("{:x}",self.memoire.read(address + i));
+                                let memory_value = match self.memoire.read(address + i){
+                                    Ok(response) => response as i8,
+                                    Err(err) => break,
+                                };
+                                println!("{:x}",memory_value);
                             }
                         } else {
                             println!("Erreur : paramètres invalides pour la commande x/COUNT ADDRESS.");
@@ -184,12 +188,19 @@ impl Emul{
         if x10_cpu_register == 0x03 || x10_cpu_register == 0x04{
 
             x10_cpu_register = x10_cpu_register << 0 | 0x40000 << 8;
-            let mut c = self.memoire.read(x11_cpu_register);
+            let mut c = match  self.memoire.read(x11_cpu_register) {
+                Ok(response) => response,
+                Err(err) => {println!("{err}");0},
+            };
+            self.memoire.read(x11_cpu_register);
 
             while c != 0{
                 self.memoire.write(x10_cpu_register, c);
                 x11_cpu_register = x11_cpu_register + 1;
-                c = self.memoire.read(x11_cpu_register);
+                c = match  self.memoire.read(x11_cpu_register) {
+                    Ok(response) => response,
+                    Err(err) =>{println!("{err}");0},
+                };
             }
 
         } else{

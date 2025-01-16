@@ -65,7 +65,11 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &mut Memory) -> Result<(),Str
 
         (0b0000011, 0b000) =>{
             let address = (signed_rs1 + signed_imm) as u32;
-            cpu.set_regs_unsigned_value_at(rd, (memoire.read(address) as i8) as u32)
+            let memory_value = match memoire.read(address){
+                Ok(response) => response as i8,
+                Err(err) => return Err(err),
+            };
+            cpu.set_regs_unsigned_value_at(rd, memory_value as u32)
         },// LB TEST PASS
 
         (0b0000011, 0b001) =>{
@@ -88,7 +92,11 @@ pub fn execute(bytes: u32, cpu: &mut Cpu, memoire: &mut Memory) -> Result<(),Str
 
         (0b0000011, 0b100) =>{
             let address = (signed_rs1 + signed_imm) as u32;
-            cpu.set_regs_unsigned_value_at(rd, memoire.read(address) as u32)
+            let memory_value = match memoire.read(address){
+                Ok(response) => response as u32,
+                Err(err) => return Err(err),
+            };
+            cpu.set_regs_unsigned_value_at(rd, memory_value)
         },// LBU TEST PASS
 
         (0b0000011, 0b101) =>{

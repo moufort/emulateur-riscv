@@ -19,11 +19,7 @@ Options:
           Generate a trace file
 
   -m, --mem-size <MEM_SIZE>
-          Memory size (in KB). This memory size will be split in 2 memory banks:
-          
-          - one starting at address 0x00000000, half of the given size
-          
-          - one starting at address 0x20000000, half of the give size
+          Memory size (in KB). 
           
           [default: 512]
 
