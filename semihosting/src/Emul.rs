@@ -1,5 +1,6 @@
 use std::fs;
 use std::io::{stdin,stdout,Write};
+use std::process::exit;
 
 use crate::Instruction;
 use crate::Cpu::Cpu;
@@ -77,6 +78,9 @@ impl Emul{
         if end != "out of file" {
             if end == "ebreak" && self.IsSemihosting(){
                 self.start_semi_hosting();
+                self.cpu.incr_bytes_pc();
+                println!("PC == {}",self.cpu.get_pc());
+                self.emu_loop();
             }else{
                 self.emu_step_by_step_loop();
             }
@@ -171,8 +175,10 @@ impl Emul{
 
         if x10_cpu_register == 0x101 {
             println!("All test pass");
+            exit(0);
         } else if x10_cpu_register == 0x102 {
             println!("Test {x11_cpu_register} didnt pass");
+            exit(1);
         }
 
         if x10_cpu_register == 0x03 || x10_cpu_register == 0x04{

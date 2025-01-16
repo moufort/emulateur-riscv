@@ -1,0 +1,134 @@
+00000128: ebreak
+0000012c: srai         x0, x0, 7    // 0x7
+00000130: jalr         x0, x1, 0    // 0x0
+00000134: ebreak
+00000138: jalr         x0, x1, 0    // 0x0
+instruction set error: invalid opcode: error value: 0x41 for 00001941 at offset 0000013c
+instruction set error: invalid opcode: error value: 0x0 for 73697200 at offset 00000140
+00000144: bgeu         x0, x16, 0    // 0x0
+00000148: fence        x0, x0, 0    // 0x0
+instruction set error: invalid opcode: error value: 0x5 for 33767205 at offset 0000014c
+instruction set error: invalid opcode: error value: 0x32 for 70326932 at offset 00000150
+instruction set error: invalid opcode: error value: 0x31 for 00000031 at offset 00000154
+00000158: addi         x2, x2, -32    // 0xffffffe0
+0000015c: sw           x2, x1, 28    // 0x1c
+00000160: sw           x2, x8, 24    // 0x18
+00000164: addi         x8, x2, 32    // 0x20
+00000168: sw           x8, x10, 260108    // 0x3f80c
+0000016c: lw           x15, x8, -20    // 0xffffffec
+00000170: addi         x11, x15, 0    // 0x0
+00000174: addi         x10, x0, 4    // 0x4
+00000178: jal          x1, -84    // 0xffffffac
+0000017c: addi         x0, x0, 0    // 0x0
+00000180: lw           x1, x2, 28    // 0x1c
+00000184: lw           x8, x2, 24    // 0x18
+00000188: addi         x2, x2, 32    // 0x20
+0000018c: jalr         x0, x1, 0    // 0x0
+00000190: addi         x2, x2, -32    // 0xffffffe0
+00000194: sw           x2, x1, 28    // 0x1c
+00000198: sw           x2, x8, 24    // 0x18
+0000019c: addi         x8, x2, 32    // 0x20
+000001a0: addi         x15, x10, 0    // 0x0
+000001a4: sb           x8, x15, 260111    // 0x3f80f
+000001a8: addi         x15, x8, -17    // 0xffffffef
+000001ac: addi         x11, x15, 0    // 0x0
+000001b0: addi         x10, x0, 3    // 0x3
+000001b4: jal          x1, -144    // 0xffffff70
+000001b8: addi         x0, x0, 0    // 0x0
+000001bc: lw           x1, x2, 28    // 0x1c
+000001c0: lw           x8, x2, 24    // 0x18
+000001c4: addi         x2, x2, 32    // 0x20
+000001c8: jalr         x0, x1, 0    // 0x0
+000001cc: addi         x2, x2, -32    // 0xffffffe0
+000001d0: sw           x2, x1, 28    // 0x1c
+000001d4: sw           x2, x8, 24    // 0x18
+000001d8: addi         x8, x2, 32    // 0x20
+000001dc: addi         x15, x10, 0    // 0x0
+000001e0: sb           x8, x15, 260111    // 0x3f80f
+000001e4: lbu          x14, x8, -17    // 0xffffffef
+000001e8: addi         x15, x0, 9    // 0x9
+000001ec: bltu         x15, x14, 0    // 0x0
+000001f0: lbu          x15, x8, -17    // 0xffffffef
+000001f4: addi         x15, x15, 48    // 0x30
+000001f8: andi         x15, x15, 255    // 0xff
+000001fc: addi         x10, x15, 0    // 0x0
+00000200: jal          x1, -112    // 0xffffff90
+00000204: jal          x0, 60    // 0x3c
+00000208: lbu          x14, x8, -17    // 0xffffffef
+0000020c: addi         x15, x0, 9    // 0x9
+00000210: bgeu         x15, x14, 0    // 0x0
+00000214: lbu          x14, x8, -17    // 0xffffffef
+00000218: addi         x15, x0, 15    // 0xf
+0000021c: bltu         x15, x14, 0    // 0x0
+00000220: lbu          x15, x8, -17    // 0xffffffef
+00000224: addi         x15, x15, 87    // 0x57
+00000228: andi         x15, x15, 255    // 0xff
+0000022c: addi         x10, x15, 0    // 0x0
+00000230: jal          x1, -160    // 0xffffff60
+00000234: jal          x0, 12    // 0xc
+00000238: addi         x10, x0, 45    // 0x2d
+0000023c: jal          x1, -172    // 0xffffff54
+00000240: addi         x0, x0, 0    // 0x0
+00000244: lw           x1, x2, 28    // 0x1c
+00000248: lw           x8, x2, 24    // 0x18
+0000024c: addi         x2, x2, 32    // 0x20
+00000250: jalr         x0, x1, 0    // 0x0
+00000254: addi         x2, x2, -48    // 0xffffffd0
+00000258: sw           x2, x1, 2060    // 0x80c
+0000025c: sw           x2, x8, 2056    // 0x808
+00000260: addi         x8, x2, 48    // 0x30
+00000264: sw           x8, x10, 258076    // 0x3f01c
+00000268: addi         x10, x0, 48    // 0x30
+0000026c: jal          x1, -220    // 0xffffff24
+00000270: addi         x10, x0, 120    // 0x78
+00000274: jal          x1, -228    // 0xffffff1c
+00000278: addi         x15, x0, 7    // 0x7
+0000027c: sw           x8, x15, 260108    // 0x3f80c
+00000280: jal          x0, 56    // 0x38
+00000284: lw           x15, x8, -20    // 0xffffffec
+00000288: slli         x15, x15, 2    // 0x2
+0000028c: lw           x14, x8, -36    // 0xffffffdc
+00000290: srl          x15, x14, x15
+00000294: andi         x15, x15, 255    // 0xff
+00000298: andi         x15, x15, 15    // 0xf
+0000029c: sb           x8, x15, 260107    // 0x3f80b
+000002a0: lbu          x15, x8, -21    // 0xffffffeb
+000002a4: addi         x10, x15, 0    // 0x0
+000002a8: jal          x1, -220    // 0xffffff24
+000002ac: lw           x15, x8, -20    // 0xffffffec
+000002b0: addi         x15, x15, -1    // 0xffffffff
+000002b4: sw           x8, x15, 260108    // 0x3f80c
+000002b8: lw           x15, x8, -20    // 0xffffffec
+000002bc: blt          x0, x15, 0    // 0x0
+000002c0: lw           x15, x8, -36    // 0xffffffdc
+000002c4: andi         x15, x15, 255    // 0xff
+000002c8: andi         x15, x15, 15    // 0xf
+000002cc: andi         x15, x15, 255    // 0xff
+000002d0: addi         x10, x15, 0    // 0x0
+000002d4: jal          x1, -264    // 0xfffffef8
+000002d8: addi         x0, x0, 0    // 0x0
+000002dc: lw           x1, x2, 44    // 0x2c
+000002e0: lw           x8, x2, 40    // 0x28
+000002e4: addi         x2, x2, 48    // 0x30
+000002e8: jalr         x0, x1, 0    // 0x0
+000002ec: addi         x2, x2, -16    // 0xfffffff0
+000002f0: sw           x2, x1, 12    // 0xc
+000002f4: sw           x2, x8, 8    // 0x8
+000002f8: addi         x8, x2, 16    // 0x10
+000002fc: addi         x10, x0, 820    // 0x334
+00000300: jal          x1, -424    // 0xfffffe58
+00000304: lui          x15, -889266176    // 0xcafee000
+00000308: addi         x10, x15, -310    // 0xfffffeca
+0000030c: jal          x1, -184    // 0xffffff48
+00000310: addi         x10, x0, 10    // 0xa
+00000314: jal          x1, -388    // 0xfffffe7c
+00000318: addi         x10, x0, 836    // 0x344
+0000031c: jal          x1, -452    // 0xfffffe3c
+00000320: addi         x0, x0, 0    // 0x0
+00000324: lw           x1, x2, 12    // 0xc
+00000328: lw           x8, x2, 8    // 0x8
+0000032c: addi         x2, x2, 16    // 0x10
+00000330: jalr         x0, x1, 0    // 0x0
+instruction set error: invalid opcode: error value: 0x48 for 6c6c6548 at offset 00000334
+00000338: jal          x0, 470774    // 0x72ef6
+instruction set error: invalid opcode: error value: 0x72 for 0a646c72 at offset 0000033c
