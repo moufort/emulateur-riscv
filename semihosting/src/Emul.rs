@@ -79,9 +79,9 @@ impl Emul{
             if end == "ebreak" && self.IsSemihosting(){
                 self.start_semi_hosting();
                 self.cpu.incr_bytes_pc();
-                println!("PC == {}",self.cpu.get_pc());
                 self.emu_loop();
             }else{
+                println!("{end}");
                 self.emu_step_by_step_loop();
             }
         }

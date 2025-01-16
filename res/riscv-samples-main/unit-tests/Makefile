@@ -6,7 +6,7 @@ else
 	TOOLCHAIN=riscv64-unknown-elf
 endif
 
-EMULATOR_BIN=../../target/release/rivemul
+EMULATOR_BIN=/home/infoetu/quentin.moutte.etu/BUT3/SAE5/projet-emulateur/semihosting/target/debug/semihosting
 # Commandline to use to build the emulator
 BUILD_EMULATOR ?= cargo build --bin rivemul
 # Commandline to use to run the emulator
