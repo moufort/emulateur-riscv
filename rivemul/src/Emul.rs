@@ -1,5 +1,6 @@
 use std::fs;
 use std::io::{stdin,stdout,Write};
+use std::process::exit;
 
 use crate::Instruction;
 use crate::Cpu::Cpu;
@@ -35,21 +36,6 @@ impl Emul{
         }
     }
 
-    pub fn decode_memoire(&mut self) -> String {
-        let mut string = String::from("");
-        loop {
-            match self.get_next_instruction(){
-                Ok(response) => {
-                    if response == 0 {break};
-                    string = string + &self.decode_message(response, self.cpu.get_pc()) + "\n";
-                    self.cpu.incr_bytes_pc()
-                },
-                Err(error) => break,
-            };
-        };
-        return string;
-    }
-
     pub fn get_next_instruction(&mut self) -> Result<u32,String>{
         let slice = match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
             Err(err) => return Err(err),
@@ -74,7 +60,14 @@ impl Emul{
             };
         };
         if end != "out of file" {
-            self.emu_step_by_step_loop();
+            if end == "ebreak" && self.IsSemihosting(){
+                self.start_semi_hosting();
+                self.cpu.incr_bytes_pc();
+                self.emu_loop();
+            }else{
+                println!("{end}");
+                self.emu_step_by_step_loop();
+            }
         }
     }
     
@@ -100,9 +93,13 @@ impl Emul{
                     // Analyse de la commande `x/COUNT ADDRESS`
                     let parts: Vec<&str> = cmd[2..].split_whitespace().collect();
                     if parts.len() == 2 {
-                        if let (Ok(count), Ok(address)) = (parts[0].parse::<u32>(), parts[1].parse::<u32>()) {
+                        if let (Ok(count), Ok(address)) = (parts[0].parse::<u32>(), parse_u32(parts[1])) {
                             for i in 0..count{
-                                println!("{:x}",self.memoire.read(address + i));
+                                let memory_value = match self.memoire.read(address + i){
+                                    Ok(response) => response as i8,
+                                    Err(err) => break,
+                                };
+                                println!("{:x}",memory_value);
                             }
                         } else {
                             println!("Erreur : paramètres invalides pour la commande x/COUNT ADDRESS.");
@@ -133,5 +130,75 @@ impl Emul{
             s.pop();
         }
         return s;
+    }
+
+    pub fn IsSemihosting(&mut self) -> bool{
+        self.cpu.decr_bytes_pc();
+        let mut instruc = match self.get_next_instruction() {
+            Err(_err) => return false,
+            Ok(response) => response,
+        };
+        let part1 = self.decode_message(instruc, 0) == "00000000: slli         x0, x0, 31    // 0x1f";
+        self.cpu.incr_bytes_pc();
+        self.cpu.incr_bytes_pc();
+        instruc = match self.get_next_instruction() {
+            Err(_err) => return false,
+            Ok(response) => response,
+        };
+        self.cpu.decr_bytes_pc();
+        let part2 = self.decode_message(instruc, 0) == "00000000: srai         x0, x0, 7    // 0x7";
+        return part1 && part2
+    }
+
+    pub fn start_semi_hosting(&mut self){
+        let mut x10_cpu_register = match self.cpu.get_regs_value_at(10){
+            Ok(response) => response,
+            Err(_err) => 0,
+        };
+
+        let mut x11_cpu_register = match self.cpu.get_regs_value_at(11){
+            Ok(response) => response,
+            Err(_err) => 0,
+        };
+
+        if x10_cpu_register == 0x101 {
+            println!("All test pass");
+            exit(0);
+        } else if x10_cpu_register == 0x102 {
+            println!("Test {x11_cpu_register} didnt pass");
+            exit(1);
+        }
+
+        if x10_cpu_register == 0x03 || x10_cpu_register == 0x04{
+
+            x10_cpu_register = x10_cpu_register << 0 | 0x40000 << 8;
+            let mut c = match  self.memoire.read(x11_cpu_register) {
+                Ok(response) => response,
+                Err(err) => {println!("{err}");0},
+            };
+            self.memoire.read(x11_cpu_register);
+
+            while c != 0{
+                self.memoire.write(x10_cpu_register, c);
+                x11_cpu_register = x11_cpu_register + 1;
+                c = match  self.memoire.read(x11_cpu_register) {
+                    Ok(response) => response,
+                    Err(err) =>{println!("{err}");0},
+                };
+            }
+
+        } else{
+            
+        }
+    }
+}
+
+fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
+    if let Some(stripped) = input.strip_prefix("0x") {
+        // Hexadécimal: parse avec base 16
+        u32::from_str_radix(stripped, 16)
+    } else {
+        // Décimal: parse normalement
+        input.parse::<u32>()
     }
 }

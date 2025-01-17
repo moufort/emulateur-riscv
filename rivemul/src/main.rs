@@ -15,17 +15,17 @@ fn main() {
     if let Some(_) = args.iter().position(|x| *x == String::from("-h")) {
         show_help();
         exit(0);
-    }
+    } // WORKING
 
     if let Some(_) = args.iter().position(|x| *x == String::from("--help")) {
         show_help2();
         exit(0);
-    }
+    } // WORKING
 
     if let Some(_) = args.iter().position(|x| (*x == String::from("-V") || *x == String::from("--version"))) {
         println!("Version 0.1.0");
         exit(0);
-    }
+    } // WORKING
 
     let mut memory_size = 512;
     if let Some(index) = args.iter().position(|x| (*x == String::from("-m") || *x == String::from("--mem-size"))) {
@@ -33,15 +33,15 @@ fn main() {
             Ok(response) => memory_size = response,
             Err(err) => {println!("{} {}",&args[index + 1],err); exit(1)},
         };
-    }
+    } // WORKING
 
     let mut reset_address = 0;
     if let Some(index) = args.iter().position(|x| (*x == String::from("-r") || *x == String::from("--reset-addr"))) {
-        match u32::from_str(&args[index + 1]){
+        match parse_u32(&args[index + 1]){
             Ok(response) => reset_address = response,
             Err(err) => {println!("{} {}",&args[index + 1],err); exit(1)},
         };
-    }
+    } // WORKING
 
     let mut emul = Emul::Emul::init(reset_address,memory_size);
     
@@ -53,28 +53,31 @@ fn main() {
         exit(1);
     }
 
-    // if let Some(_) = args.iter().position(|x| (*x == String::from("-i") || *x == String::from("--interactive"))) {
-    //     emul.emu_step_by_step_loop();
-    // }else{
-    //     emul.emu_loop();
-    // }
-
-    if let Some(index) = args.iter().position(|x| (*x == String::from("-t") || *x == String::from("--trace-file"))) {
-        match fs::write(args[index + 1].clone(), emul.decode_memoire()){
-            Ok(_) => (),
-            Err(err) => {eprintln!("{} \n {}", args[index + 1],err);exit(1)},
-        }
-    }
+    if let Some(_) = args.iter().position(|x| (*x == String::from("-i") || *x == String::from("--interactive"))) {
+        emul.emu_step_by_step_loop();
+    }else{
+        emul.emu_loop();
+    } // WORKING
 }
 
 fn show_help(){
-    let contents = fs::read_to_string("../res/help_text/rivemul.txt")
+    let contents = fs::read_to_string("../res/help_text/semihosting.txt")
         .expect("Should have been able to read the file");
     println!("{contents}");
 }
 
 fn show_help2(){
-    let contents = fs::read_to_string("../res/help_text/rivemul2.txt")
+    let contents = fs::read_to_string("../res/help_text/semihosting2.txt")
         .expect("Should have been able to read the file");
     println!("{contents}");
+}
+
+fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
+    if let Some(stripped) = input.strip_prefix("0x") {
+        // Hexadécimal: parse avec base 16
+        u32::from_str_radix(stripped, 16)
+    } else {
+        // Décimal: parse normalement
+        input.parse::<u32>()
+    }
 }
