@@ -36,22 +36,6 @@ impl Emul{
         }
     }
 
-    pub fn decode_memoire(&mut self) -> String {
-        let mut string = String::from("");
-        self.cpu.reset_pc();
-        loop {
-            match self.get_next_instruction(){
-                Ok(response) => {
-                    if response == 0 {break};
-                    string = string + &self.decode_message(response, self.cpu.get_pc()) + "\n";
-                    self.cpu.incr_bytes_pc()
-                },
-                Err(error) => break,
-            };
-        };
-        return string;
-    }
-
     pub fn get_next_instruction(&mut self) -> Result<u32,String>{
         let slice = match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
             Err(err) => return Err(err),

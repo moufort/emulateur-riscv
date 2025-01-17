@@ -8,7 +8,6 @@ Arguments:
 Options:
   -r, --reset-addr <RESET_ADDR>  The reset address [default: 0x0]
   -i, --interactive              Start in Interactive (debug) mode
-  -t, --trace-file <TRACE_FILE>  Generate a trace file
   -m, --mem-size <MEM_SIZE>      Memory size (in KB) [default: 512]
   -h, --help                     Print help (see more with '--help')
   -V, --version                  Print version

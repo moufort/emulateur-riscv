@@ -15,9 +15,6 @@ Options:
   -i, --interactive
           Start in Interactive (debug) mode
 
-  -t, --trace-file <TRACE_FILE>
-          Generate a trace file
-
   -m, --mem-size <MEM_SIZE>
           Memory size (in KB). This memory size will be split in 2 memory banks:
           
