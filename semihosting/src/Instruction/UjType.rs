@@ -32,7 +32,7 @@ pub fn execute(bytes: u32, cpu: &mut Cpu) -> Result<(), String> {
     match opcode {
         0b1101111 => {
             cpu.set_regs_unsigned_value_at(rd, cpu.get_pc() + 4);
-            cpu.set_pc(cpu.get_pc().wrapping_add_signed(imm_i32) -4);
+            cpu.set_pc(cpu.get_pc().wrapping_add_signed(imm_i32) - 4);
             Ok(())
     }, // JAL TEST PASS
         _ => Err(String::from("error")),

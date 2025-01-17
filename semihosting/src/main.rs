@@ -54,6 +54,7 @@ fn main() {
     }
 
     if let Some(_) = args.iter().position(|x| (*x == String::from("-i") || *x == String::from("--interactive"))) {
+        emul.execute_next_instruction();
         emul.emu_step_by_step_loop();
     }else{
         emul.emu_loop();
