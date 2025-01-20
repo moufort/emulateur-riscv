@@ -161,34 +161,38 @@ impl Emul{
             Err(_err) => 0,
         };
 
-        if x10_cpu_register == 0x101 {
-            println!("All test pass");
-            exit(0);
-        } else if x10_cpu_register == 0x102 {
-            println!("Test {x11_cpu_register} didnt pass");
-            exit(1);
-        }
-
-        if x10_cpu_register == 0x03 || x10_cpu_register == 0x04{
-
-            x10_cpu_register = x10_cpu_register << 0 | 0x40000 << 8;
-            let mut c = match  self.memoire.read(x11_cpu_register) {
-                Ok(response) => response,
-                Err(err) => {println!("{err}");0},
-            };
-            self.memoire.read(x11_cpu_register);
-
-            while c != 0{
-                self.memoire.write(x10_cpu_register, c);
-                x11_cpu_register = x11_cpu_register + 1;
-                c = match  self.memoire.read(x11_cpu_register) {
+        match x10_cpu_register {
+            0x101 => {
+                println!("All test pass");
+                exit(0);
+            },
+            0x102 => {
+                println!("Test {x11_cpu_register} didnt pass");
+                exit(1);
+            },
+            0x03 => {
+                let mut c = match  self.memoire.read(x11_cpu_register) {
                     Ok(response) => response,
-                    Err(err) =>{println!("{err}");0},
+                    Err(err) => {println!("{err}");0},
                 };
-            }
-
-        } else{
-            
+                self.memoire.write(0x4000004, c);
+            },
+            0x04 => {
+                let mut c = match  self.memoire.read(x11_cpu_register) {
+                    Ok(response) => response,
+                    Err(err) => {println!("{err}");0},
+                };
+    
+                while c != 0{
+                    self.memoire.write(0x4000004, c);
+                    x11_cpu_register = x11_cpu_register + 1;
+                    c = match  self.memoire.read(x11_cpu_register) {
+                        Ok(response) => response,
+                        Err(err) =>{println!("{err}");0},
+                    };
+                }
+            },
+            _ => println!(""),
         }
     }
 }
