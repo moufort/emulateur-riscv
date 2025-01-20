@@ -10,8 +10,7 @@ pub fn get_line_string(bytes: u32) -> String {
     let imm_11 = (bytes >> 7) & 0b1;
     let imm_12 = (bytes >> 31) & 0b1;
 
-    let unsigned_imm = imm_1_4 << 1 | imm_5_10 << 5 | imm_11 << 11 | imm_12 << 12;
-    let imm = (((unsigned_imm >> 20) as i32) << 20) >> 20;
+    let imm = imm_1_4 << 1 | imm_5_10 << 5 | imm_11 << 11 | imm_12 << 12;
 
     match func3 {
         0b000 => String::from(&format!("beq          x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),

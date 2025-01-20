@@ -27,7 +27,7 @@ pub fn execute(bytes: u32, cpu: &mut Cpu) -> Result<(), String> {
     let imm_20 = (bytes >> 31) & 0b1;
 
     let imm = imm_1_10 << 1 | imm_11 << 11 | imm_12_19 << 12 | imm_20 << 20;
-    let imm_i32 = ((imm as i32) << 12) >> 12;
+    let imm_i32 = ((imm as i32) << 12) >> 12;   
     
     match opcode {
         0b1101111 => {
