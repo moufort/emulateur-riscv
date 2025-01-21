@@ -61,9 +61,16 @@ impl Emul{
         };
         if end != "out of file" {
             if end == "ebreak" && self.IsSemihosting(){
-                self.start_semi_hosting();
-                self.cpu.incr_bytes_pc();
-                self.emu_loop();
+                match self.start_semi_hosting(){
+                    Ok(()) => {
+                        self.cpu.incr_bytes_pc();
+                        self.emu_loop();
+                    },
+                    Err(err) => {
+                        println!("{err}");
+                        self.emu_step_by_step_loop();
+                    },
+                }
             }else{
                 println!("{end}");
                 self.emu_step_by_step_loop();
@@ -78,6 +85,10 @@ impl Emul{
                 Ok(response) => println!("{}",self.decode_message(u32::from_le_bytes(response.try_into().unwrap()),self.cpu.get_pc())),
                 Err(error) => println!("{}",error),
             }
+            // REVOIR COMMENT on affiche pour éviter probleme avec jal
+            // Style : decode message et stocker, puis effectuert l'action
+
+            // Verifier si semihosting en break marche
             match Emul::input_user_debug_command().as_str(){
                 "step" => {
                     self.cpu.incr_bytes_pc();
@@ -150,7 +161,7 @@ impl Emul{
         return part1 && part2
     }
 
-    pub fn start_semi_hosting(&mut self){
+    pub fn start_semi_hosting(&mut self) -> Result<(), String> {
         let mut x10_cpu_register = match self.cpu.get_regs_value_at(10){
             Ok(response) => response,
             Err(_err) => 0,
@@ -173,14 +184,14 @@ impl Emul{
             0x03 => {
                 let mut c = match  self.memoire.read(x11_cpu_register) {
                     Ok(response) => response,
-                    Err(err) => {println!("{err}");0},
+                    Err(err) => {return Err(String::from("{err}"))},
                 };
                 self.memoire.write(0x4000004, c);
             },
             0x04 => {
                 let mut c = match  self.memoire.read(x11_cpu_register) {
                     Ok(response) => response,
-                    Err(err) => {println!("{err}");0},
+                    Err(err) => {return Err(String::from("{err}"))},
                 };
     
                 while c != 0{
@@ -188,12 +199,13 @@ impl Emul{
                     x11_cpu_register = x11_cpu_register + 1;
                     c = match  self.memoire.read(x11_cpu_register) {
                         Ok(response) => response,
-                        Err(err) =>{println!("{err}");0},
+                        Err(err) =>{ return Err(String::from("{err}"))},
                     };
                 }
             },
-            _ => println!(""),
+            _ => return Err(String::from(format!("{} didn't recognize as semihosting call",x10_cpu_register))),
         }
+        return Ok(());
     }
 }
 
