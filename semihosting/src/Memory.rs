@@ -32,7 +32,7 @@ impl Memory{
         let result = match address {
             0x4000004 => 0,
             0x4000008 => 0,
-            0x4000000 => {
+            0x40000000 => {
                 let input: Option<u32> = std::io::stdin()
                     .bytes() 
                     .next()
@@ -40,8 +40,9 @@ impl Memory{
                     .map(|byte| byte as u32);
                 match input {
                     Some(response) => return Ok((response & 0xFF) as u8),
-                    None => return Err(String::from("Input character not found")),
-                }
+                    None =>  return Err(String::from("Input character not found")),
+                };
+                return Ok(0)
             },
             _ => {
                 if address > self.capacity() as u32 {

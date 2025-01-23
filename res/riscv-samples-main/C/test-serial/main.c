@@ -2,8 +2,8 @@
 
 
 volatile char *stdin  = (char *)0x40000000;
-volatile char *stdout = (char *)0x40000004;
-volatile char *stderr = (char *)0x40000008;
+volatile char *stdout = (char *)0x4000004;
+volatile char *stderr = (char *)0x4000008;
 
 char getchar() {
     return *stdin;
