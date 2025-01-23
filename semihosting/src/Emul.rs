@@ -221,7 +221,7 @@ impl Emul{
     }
 }
 
-fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
+pub fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
     if let Some(stripped) = input.strip_prefix("0x") {
         // Hexadécimal: parse avec base 16
         u32::from_str_radix(stripped, 16)
