@@ -1,3 +1,5 @@
+use std::io::Read;
+
 pub struct Memory{
     // memory: [u8; 512 * 1024],
     memory: Vec<u8>,
@@ -30,6 +32,17 @@ impl Memory{
         let result = match address {
             0x4000004 => 0,
             0x4000008 => 0,
+            0x4000000 => {
+                let input: Option<u32> = std::io::stdin()
+                    .bytes() 
+                    .next()
+                    .and_then(|result| result.ok())
+                    .map(|byte| byte as u32);
+                match input {
+                    Some(response) => return Ok((response & 0xFF) as u8),
+                    None => return Err(String::from("Input character not found")),
+                }
+            },
             _ => {
                 if address > self.capacity() as u32 {
                     return Err(String::from("try to access addres out of memory"));
