@@ -59,7 +59,7 @@ impl Emul{
                 Err(error) => break error,
             };
         };
-        if end != "out of file" {
+        if end != "end of file" {
             if end == "ebreak" && self.IsSemihosting(){
                 match self.start_semi_hosting(){
                     Ok(()) => {
@@ -79,25 +79,38 @@ impl Emul{
     }
     
     pub fn emu_step_by_step_loop(&mut self) {
+        let mut next_instruc_decode = match self.get_next_instruction() {
+            Ok(response) => self.decode_message(response,self.cpu.get_pc()),
+            Err(error) => error,
+        };
+
+        let mut execution_exit;
+        
         let end = loop {
             self.cpu.show_cpu();
-            match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
-                Ok(response) => println!("{}",self.decode_message(u32::from_le_bytes(response.try_into().unwrap()),self.cpu.get_pc())),
-                Err(error) => println!("{}",error),
-            }
-            // REVOIR COMMENT on affiche pour éviter probleme avec jal
-            // Style : decode message et stocker, puis effectuert l'action
-
-            // Verifier si semihosting en break marche
+            println!("{}",next_instruc_decode);
             match Emul::input_user_debug_command().as_str(){
                 "step" => {
                     self.cpu.incr_bytes_pc();
-                    match self.execute_next_instruction(){
-                        Ok(_response) => "next instruction good",
-                        Err(_error) =>{"next instruction bug"},
+                    next_instruc_decode = match self.get_next_instruction() {
+                        Ok(response) => self.decode_message(response,self.cpu.get_pc()),
+                        Err(error) => error,
+                    };
+                    execution_exit = match self.execute_next_instruction(){
+                        Ok(response) => String::from("next instruction good"),
+                        Err(error) => error,
+                    };
+
+                    if execution_exit == "ebreak" && self.IsSemihosting(){
+                        match self.start_semi_hosting(){
+                            Ok(()) => (),
+                            Err(err) => {
+                                println!("{err}");
+                            },
+                        }
                     }
                 },
-                "reset" => {self.cpu.reset_pc(); ""},
+                "reset" => {self.cpu.reset_pc(); ()},
                 "continue" => break "emu_loop",
                 "exit" => break "",
                 cmd if cmd.starts_with("x/") => {
@@ -118,9 +131,8 @@ impl Emul{
                     } else {
                         println!("Usage : x/COUNT ADDRESS");
                     }
-                    ""
                 },
-                _ => "invalid input",
+                _ => (),
             };
         };
     
