@@ -59,6 +59,18 @@ fn main() {
     }else{
         emul.emu_loop();
     } // WORKING
+
+    if let Some(index) = args.iter().position(|x| (*x == String::from("-t") || *x == String::from("--trace-file"))) {
+        if index + 1 >= args.len() {
+            eprintln!("Il n'y a pas de fichier cible pour l'option -t");
+            exit(1);
+        }
+        match fs::write(args[index + 1].clone(), emul.get_tracefile()){
+            Ok(_) => (),
+            Err(err) => {eprintln!("{} \n {}", args[index + 1],err);exit(1)},
+        }
+    }
+    
 }
 
 fn show_help(){

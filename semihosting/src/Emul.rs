@@ -9,6 +9,7 @@ use crate::Memory::Memory;
 pub struct Emul{
     cpu: Cpu,
     memoire: Memory,
+    trace_file: String,
 }
 
 impl Emul{
@@ -17,6 +18,7 @@ impl Emul{
         return Self {
             cpu: Cpu::init(reset_address),
             memoire: Memory::init(memory_size),
+            trace_file: String::from(""),
         };
     }
 
@@ -24,6 +26,10 @@ impl Emul{
         let contents = fs::read(file_path).unwrap();
         let taille_a_copier = contents.len().min(self.memoire.capacity());
         self.memoire.set_slice_of_memory(0,taille_a_copier as u32, &contents);
+    }
+
+    pub fn get_tracefile(&self) -> String {
+        return self.trace_file.clone();
     }
 
     pub fn decode_message(&self, bytes: u32, offset: u32) -> String{
@@ -49,6 +55,8 @@ impl Emul{
             Err(err) => return Err(err),
             Ok(response) => response,
         };
+        self.trace_file.push_str(&self.decode_message(instruc,self.cpu.get_pc()));
+        self.trace_file.push_str("\n");
         return Instruction::execute_line_String(instruc, &mut self.cpu, &mut self.memoire);
     }
     
