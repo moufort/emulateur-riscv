@@ -1,0 +1,8 @@
+[package]
+name = "gpio"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gpiod = "0.2"  # Bibliothèque Rust pour libgpiod
+
