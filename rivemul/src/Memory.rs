@@ -1,3 +1,5 @@
+use std::io::Read;
+
 pub struct Memory{
     // memory: [u8; 512 * 1024],
     memory: Vec<u8>,
@@ -14,11 +16,8 @@ impl Memory{
     pub fn write(&mut self, address: u32, value: u8) -> Result<(),String>{
         if address > self.capacity() as u32 {
             return Err(String::from("try to access addres out of memory"));
-        }
-        match address {
-            0x4000004 => print!("{}",value as char),
-            0x4000008 => eprint!("{}",value as char),
-            _ => self.memory[address as usize] = value,
+        }else {
+            self.memory[address as usize] = value;
         }
         return Ok(());
     }
@@ -26,13 +25,9 @@ impl Memory{
     pub fn read(&self, address: u32) -> Result<u8,String>{
         if address > self.capacity() as u32 {
             return Err(String::from("try to access addres out of memory"));
+        }else {
+            return Ok(self.memory[address as usize]);
         }
-        let result = match address {
-            0x4000004 => 0,
-            0x4000008 => 0,
-            _ => self.memory[address as usize],
-        };
-        return Ok(result);
     }
 
     pub fn len(&self) -> usize{

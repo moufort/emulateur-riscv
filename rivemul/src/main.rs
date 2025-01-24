@@ -37,7 +37,7 @@ fn main() {
 
     let mut reset_address = 0;
     if let Some(index) = args.iter().position(|x| (*x == String::from("-r") || *x == String::from("--reset-addr"))) {
-        match parse_u32(&args[index + 1]){
+        match Emul::parse_u32(&args[index + 1]){
             Ok(response) => reset_address = response,
             Err(err) => {println!("{} {}",&args[index + 1],err); exit(1)},
         };
@@ -54,10 +54,23 @@ fn main() {
     }
 
     if let Some(_) = args.iter().position(|x| (*x == String::from("-i") || *x == String::from("--interactive"))) {
+        emul.execute_next_instruction();
         emul.emu_step_by_step_loop();
     }else{
         emul.emu_loop();
     } // WORKING
+
+    if let Some(index) = args.iter().position(|x| (*x == String::from("-t") || *x == String::from("--trace-file"))) {
+        if index + 1 >= args.len() {
+            eprintln!("Il n'y a pas de fichier cible pour l'option -t");
+            exit(1);
+        }
+        match fs::write(args[index + 1].clone(), emul.get_tracefile()){
+            Ok(_) => (),
+            Err(err) => {eprintln!("{} \n {}", args[index + 1],err);exit(1)},
+        }
+    }
+    
 }
 
 fn show_help(){
@@ -70,14 +83,4 @@ fn show_help2(){
     let contents = fs::read_to_string("../res/help_text/semihosting2.txt")
         .expect("Should have been able to read the file");
     println!("{contents}");
-}
-
-fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
-    if let Some(stripped) = input.strip_prefix("0x") {
-        // Hexadécimal: parse avec base 16
-        u32::from_str_radix(stripped, 16)
-    } else {
-        // Décimal: parse normalement
-        input.parse::<u32>()
-    }
 }

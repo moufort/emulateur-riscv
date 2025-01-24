@@ -3,13 +3,14 @@ use crate::Memory::Memory;
 
 pub fn get_line_string(bytes: u32) -> String {
     let func3 = (bytes >> 12) & 0b111;
-    let rs1 = (bytes >> 15) & 0b11111;
+    let mut rs1 = (bytes >> 15) & 0b11111;
     let rs2 = (bytes >> 20) & 0b11111;
     
     let imm_0_4 = (bytes >> 7) & 0b11111;
-    let imm_11 = bytes >> 25;
+    let imm_5_11 = bytes >> 25;
     
-    let imm =  imm_0_4 << 0 | imm_11 << 11;
+    let imm =  (((imm_0_4 << 0 | imm_5_11 << 5) as i32 ) << 20) >> 20;
+
     match func3 {
         0b000 => String::from(&format!("sb           x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),
         0b001 => String::from(&format!("sh           x{}, x{}, {}    // 0x{:x}", rs1, rs2, imm, imm)),

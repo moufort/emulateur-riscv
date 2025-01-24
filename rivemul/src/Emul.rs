@@ -9,6 +9,7 @@ use crate::Memory::Memory;
 pub struct Emul{
     cpu: Cpu,
     memoire: Memory,
+    trace_file: String,
 }
 
 impl Emul{
@@ -17,6 +18,7 @@ impl Emul{
         return Self {
             cpu: Cpu::init(reset_address),
             memoire: Memory::init(memory_size),
+            trace_file: String::from(""),
         };
     }
 
@@ -24,6 +26,10 @@ impl Emul{
         let contents = fs::read(file_path).unwrap();
         let taille_a_copier = contents.len().min(self.memoire.capacity());
         self.memoire.set_slice_of_memory(0,taille_a_copier as u32, &contents);
+    }
+
+    pub fn get_tracefile(&self) -> String {
+        return self.trace_file.clone();
     }
 
     pub fn decode_message(&self, bytes: u32, offset: u32) -> String{
@@ -49,6 +55,8 @@ impl Emul{
             Err(err) => return Err(err),
             Ok(response) => response,
         };
+        self.trace_file.push_str(&self.decode_message(instruc,self.cpu.get_pc()));
+        self.trace_file.push_str("\n");
         return Instruction::execute_line_String(instruc, &mut self.cpu, &mut self.memoire);
     }
     
@@ -59,34 +67,36 @@ impl Emul{
                 Err(error) => break error,
             };
         };
-        if end != "out of file" {
-            if end == "ebreak" && self.IsSemihosting(){
-                self.start_semi_hosting();
-                self.cpu.incr_bytes_pc();
-                self.emu_loop();
-            }else{
-                println!("{end}");
-                self.emu_step_by_step_loop();
-            }
+        if end != "end of file" {
+            println!("{end}");
+            self.emu_step_by_step_loop();
         }
     }
     
     pub fn emu_step_by_step_loop(&mut self) {
+        let mut next_instruc_decode = match self.get_next_instruction() {
+            Ok(response) => self.decode_message(response,self.cpu.get_pc()),
+            Err(error) => error,
+        };
+
+        let mut execution_exit;
+        
         let end = loop {
             self.cpu.show_cpu();
-            match self.memoire.get_slice_of_memory(self.cpu.get_pc(),self.cpu.get_pc()+4) {
-                Ok(response) => println!("{}",self.decode_message(u32::from_le_bytes(response.try_into().unwrap()),self.cpu.get_pc())),
-                Err(error) => println!("{}",error),
-            }
+            println!("{}",next_instruc_decode);
             match Emul::input_user_debug_command().as_str(){
                 "step" => {
                     self.cpu.incr_bytes_pc();
-                    match self.execute_next_instruction(){
-                        Ok(_response) => "next instruction good",
-                        Err(_error) =>{"next instruction bug"},
-                    }
+                    next_instruc_decode = match self.get_next_instruction() {
+                        Ok(response) => self.decode_message(response,self.cpu.get_pc()),
+                        Err(error) => error,
+                    };
+                    execution_exit = match self.execute_next_instruction(){
+                        Ok(response) => String::from("next instruction good"),
+                        Err(error) => error,
+                    };
                 },
-                "reset" => {self.cpu.reset_pc(); ""},
+                "reset" => {self.cpu.reset_pc(); ()},
                 "continue" => break "emu_loop",
                 "exit" => break "",
                 cmd if cmd.starts_with("x/") => {
@@ -107,9 +117,8 @@ impl Emul{
                     } else {
                         println!("Usage : x/COUNT ADDRESS");
                     }
-                    ""
                 },
-                _ => "invalid input",
+                _ => (),
             };
         };
     
@@ -131,69 +140,9 @@ impl Emul{
         }
         return s;
     }
-
-    pub fn IsSemihosting(&mut self) -> bool{
-        self.cpu.decr_bytes_pc();
-        let mut instruc = match self.get_next_instruction() {
-            Err(_err) => return false,
-            Ok(response) => response,
-        };
-        let part1 = self.decode_message(instruc, 0) == "00000000: slli         x0, x0, 31    // 0x1f";
-        self.cpu.incr_bytes_pc();
-        self.cpu.incr_bytes_pc();
-        instruc = match self.get_next_instruction() {
-            Err(_err) => return false,
-            Ok(response) => response,
-        };
-        self.cpu.decr_bytes_pc();
-        let part2 = self.decode_message(instruc, 0) == "00000000: srai         x0, x0, 7    // 0x7";
-        return part1 && part2
-    }
-
-    pub fn start_semi_hosting(&mut self){
-        let mut x10_cpu_register = match self.cpu.get_regs_value_at(10){
-            Ok(response) => response,
-            Err(_err) => 0,
-        };
-
-        let mut x11_cpu_register = match self.cpu.get_regs_value_at(11){
-            Ok(response) => response,
-            Err(_err) => 0,
-        };
-
-        if x10_cpu_register == 0x101 {
-            println!("All test pass");
-            exit(0);
-        } else if x10_cpu_register == 0x102 {
-            println!("Test {x11_cpu_register} didnt pass");
-            exit(1);
-        }
-
-        if x10_cpu_register == 0x03 || x10_cpu_register == 0x04{
-
-            x10_cpu_register = x10_cpu_register << 0 | 0x40000 << 8;
-            let mut c = match  self.memoire.read(x11_cpu_register) {
-                Ok(response) => response,
-                Err(err) => {println!("{err}");0},
-            };
-            self.memoire.read(x11_cpu_register);
-
-            while c != 0{
-                self.memoire.write(x10_cpu_register, c);
-                x11_cpu_register = x11_cpu_register + 1;
-                c = match  self.memoire.read(x11_cpu_register) {
-                    Ok(response) => response,
-                    Err(err) =>{println!("{err}");0},
-                };
-            }
-
-        } else{
-            
-        }
-    }
 }
 
-fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
+pub fn parse_u32(input: &str) -> Result<u32, std::num::ParseIntError> {
     if let Some(stripped) = input.strip_prefix("0x") {
         // Hexadécimal: parse avec base 16
         u32::from_str_radix(stripped, 16)
