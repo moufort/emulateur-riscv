@@ -67,7 +67,7 @@ impl Emul{
                 Err(error) => break error,
             };
         };
-        if end != "end of file" {
+        if end != "end_of_file" {
             if end == "ebreak" && self.IsSemihosting(){
                 match self.start_semi_hosting(){
                     Ok(()) => {
